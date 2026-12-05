@@ -109,6 +109,11 @@ html,body{overflow-x:hidden}
 .tile b{display:block;font-size:14.5px}
 .tile span{font-size:12px;color:var(--mut)}
 .tile i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:64px}
+.chips button span{font-size:12px;color:var(--mut)}
+.chips button.on{background:var(--tc);color:#fff;border-color:var(--tc)}.chips button.on span{color:#fff;opacity:.9}
+.tile .car{background:var(--tc)}
 .tile .in{background:var(--in)}.tile .out{background:var(--out)}.tile .neu{background:var(--info)}.tile .cor{background:var(--warn)}
 .where{background:var(--tc);color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .where small{font-weight:500;opacity:.9}
@@ -617,6 +622,7 @@ function shrink(file) {
 /* ============ NEW ENTRY ============ */
 const KINDS = [
   { k: 'deposit', label: 'Cash deposit', sub: 'Money into the treasury', dot: 'in', type: 'Cash Deposit', dir: 'in' },
+  { k: 'car', label: 'Car expense', sub: 'Fuel, tolls, maintenance', dot: 'car', type: null, dir: null },
   { k: 'expense', label: 'Cash expense', sub: 'Paid from treasury + expense', dot: 'out', type: 'Cash Expense', dir: 'out' },
   { k: 'custodyIssue', label: 'Issue custody', sub: 'Give cash to an employee', dot: 'out', type: 'Custody Issued', dir: 'out' },
   { k: 'custodyInvoice', label: 'Custody invoice', sub: 'Spent from a custody', dot: 'neu', type: null, dir: null },
@@ -627,9 +633,52 @@ const KINDS = [
 ];
 const kindOf = k => KINDS.find(x => x.k === k);
 
+/* ---- cars ---- */
+const CAR_ITEMS = [['جاز', 'Fuel'], ['كارتات', 'Road Tolls'], ['صيانة', 'Car Maintenance'], ['كاوتش', 'Car Maintenance'], ['جراج', 'Transport'], ['مخالفة', 'Other'], ['أخرى', 'Other']];
+const CAR_MODES = [['expense', 'Paid cash'], ['custodyInvoice', 'From a custody'], ['custodyIssue', 'Give custody'], ['custodyReturn', 'Custody return']];
+const cars = () => D().settings.cars || [];
+const norm = s => String(s || '').replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g, c => '۰۱۲۳۴۵۶۷۸۹'.indexOf(c))
+  .replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[أإآ]/g, 'ا').replace(/\s+/g, '');
+function carOf(desc) {
+  const n = norm(desc), cs = cars();
+  let i = cs.findIndex(c => c.plate && n.includes(norm(c.plate)));
+  if (i < 0 && /(السياره|العربيه)/.test(n)) i = cs.findIndex(c => c.color && n.includes(norm(c.color)));
+  return i;
+}
+function carCat(item) {
+  const cats = D().settings.cats, m = (CAR_ITEMS.find(x => x[0] === item) || [])[1] || 'Other';
+  if (cats.includes(m)) return m;
+  if (m === 'Road Tolls' && cats.includes('Transport')) return 'Transport';
+  return cats.includes('Other') ? 'Other' : '';
+}
+function carGroup(r) {
+  if (r.cat === 'Fuel') return 'fuel'; if (r.cat === 'Road Tolls') return 'tolls'; if (r.cat === 'Car Maintenance') return 'maint';
+  const n = norm(r.desc);
+  if (/جاز|بنزين|سولار|تفويل/.test(n)) return 'fuel'; if (/كارت/.test(n)) return 'tolls'; if (/صيان|كاوتش/.test(n)) return 'maint';
+  return 'other';
+}
+function lastDriver(i) {
+  const r = D().expenses.filter(x => x.who && carOf(x.desc) === i).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return r ? r.who : (cars()[i] || {}).driver || '';
+}
+const carTag = c => ('السيارة ' + c.color + ' ' + c.plate).replace(/\s+/g, ' ').trim();
+function carDesc(p) {
+  const c = cars()[p.car]; if (!c) return '';
+  const ex = (p.extra || '').trim(), it = p.item === 'أخرى' ? (ex || 'مصروف') : p.item;
+  const base = p.mode === 'custodyIssue' ? 'عهدة ' + it : p.mode === 'custodyReturn' ? 'رد باقي العهدة - ' + it : it;
+  return base + ' - ' + carTag(c) + (ex && p.item !== 'أخرى' ? ' - ' + ex : '');
+}
+function carPick(k, v) {
+  keepForm(); S.prefill[k] = v;
+  if (k === 'car') delete S.prefill.who;
+  if (k === 'item') delete S.prefill.cat;
+  if (k === 'mode' || k === 'car') delete S.prefill.cno;
+  render();
+}
+
 function vNew(el, d) {
   if (!S.newKind) {
-    const ks = KINDS.filter(k => !k.type || d.settings.types.includes(k.type));
+    const ks = KINDS.filter(k => (!k.type || d.settings.types.includes(k.type)) && (k.k !== 'car' || (d.settings.cars || []).length));
     el.innerHTML = `<div class="where"><span>Recording in: ${TN[S.t].toUpperCase()}</span><small>switch at the top</small></div>
     <div class="tiles">${ks.map(k => `<button class="tile" onclick="startNew('${k.k}')"><b><i class="${k.dot}"></i>${k.label}</b><span>${k.sub}</span></button>`).join('')}</div>`;
     return;
@@ -657,6 +706,28 @@ function vNew(el, d) {
     case 'correction': f += `<label>Direction</label><div class="seg" style="margin:0"><button type="button" id="dir-in" class="${p.dir === 'in' ? 'on' : ''}" onclick="setDir('in')">Add to treasury (+)</button><button type="button" id="dir-out" class="${p.dir !== 'in' ? 'on' : ''}" onclick="setDir('out')">Take from treasury (−)</button></div>
       <label>Reason (goes to the Audit Log)</label><textarea id="f-reason" dir="auto">${esc(p.reason || '')}</textarea>
       <label>Linked custody <span class="mut" style="font-weight:400">(optional)</span></label><select id="f-cno"><option value="">None</option>${cList(allC, p.cno)}</select>` + desc() + notes; break;
+    case 'car': {
+      const cs = cars(), ci = p.car != null && cs[p.car] ? +p.car : -1, it = p.item || '';
+      const modes = CAR_MODES.filter(([m]) => d.settings.types.includes(kindOf(m).type) || m === 'custodyInvoice');
+      const md = modes.some(x => x[0] === p.mode) ? p.mode : 'expense'; p.mode = md;
+      let h = `<label>Car</label><div class="chips">${cs.map((c, i) => `<button type="button" class="${i === ci ? 'on' : ''}" onclick="carPick('car',${i})"><b dir="auto">${esc(c.color)}</b><span dir="auto">${esc(c.plate)}</span></button>`).join('')}</div>
+      <label>Item</label><div class="chips">${CAR_ITEMS.map(([a]) => `<button type="button" class="${a === it ? 'on' : ''}" onclick="carPick('item','${a}')">${a}</button>`).join('')}</div>
+      <label>Paid how?</label><div class="seg" style="margin:0;flex-wrap:wrap">${modes.map(([m, l]) => `<button type="button" class="${m === md ? 'on' : ''}" onclick="carPick('mode','${m}')">${l}</button>`).join('')}</div>`;
+      if (ci < 0 || !it) { f = h + '<div class="hint info" style="margin-top:12px">Choose the car and the item.</div>'; break; }
+      const drv = p.who != null ? p.who : lastDriver(ci);
+      const driver = `<label>Driver</label><input id="f-who" dir="auto" value="${esc(drv)}" list="emp-dl" onchange="keepForm();render()"><datalist id="emp-dl">${d.settings.emps.map(e => `<option value="${esc(e)}">`).join('')}</datalist>`;
+      const extra = `<label>Extra details ${it === 'أخرى' ? '' : '<span class="mut" style="font-weight:400">(optional)</span>'}</label><input id="f-extra" dir="auto" value="${esc(p.extra || '')}" placeholder="${it === 'أخرى' ? 'What was it?' : 'e.g. trip to Alex'}">`;
+      const mine = openC.filter(c => norm(c.emp) === norm(drv));
+      const cSel = `<label>Custody ${mine.length ? '<span class="mut" style="font-weight:400">(driver\'s open custodies first)</span>' : ''}</label><select id="f-cno"><option value="">Choose…</option>${cList(mine, p.cno)}${mine.length ? '<option disabled>──────</option>' : ''}${cList(openC.filter(c => !mine.includes(c)), p.cno)}</select><div id="c-hint"></div>`;
+      const catSel = `<label>Expense category</label><select id="f-cat"><option value="">Choose…</option>${catOpts(p.cat || carCat(it))}</select>`;
+      f = h + f;
+      if (md === 'expense') f += driver + catSel + extra + inv + photoField() + notes;
+      else if (md === 'custodyInvoice') f += driver + cSel + catSel + extra + inv + photoField() + notes + `<div class="hint info">Recorded in the Expense Log only. The treasury balance does not change.</div>`;
+      else if (md === 'custodyIssue') f += driver + extra + notes + `<div class="hint info">A new custody number is created automatically for the driver.</div>`;
+      else f += driver + cSel + extra + notes;
+      f += `<div class="hint info" id="car-desc" dir="auto" style="margin-top:12px"></div>`;
+      break;
+    }
   }
   el.innerHTML = `<div class="where"><span>${K.label} → ${TN[S.t].toUpperCase()}</span><small>${TN[S.t]} sheet</small></div>
   <div class="card">${f}
@@ -670,9 +741,14 @@ function vNew(el, d) {
       const c = custody(cs.value); const h = $('#c-hint');
       if (!c) { h.innerHTML = ''; return; }
       h.innerHTML = `<div class="hint info"><span dir="auto">${esc(c.emp)}</span> · issued ${fmt(c.amt)} · remaining <b>${fmt(c.rem)}</b></div>`;
-      if (S.newKind === 'custodyReturn' && !$('#f-amount').value) $('#f-amount').value = c.rem > 0 ? c.rem : '';
+      if ((S.newKind === 'custodyReturn' || (S.newKind === 'car' && S.prefill.mode === 'custodyReturn')) && !$('#f-amount').value) $('#f-amount').value = c.rem > 0 ? c.rem : '';
     };
     cs.onchange = upd; upd();
+  }
+  const cd = $('#car-desc');
+  if (cd) {
+    const upd = () => { S.prefill.extra = val('f-extra'); cd.innerHTML = 'Description: <b>' + esc(carDesc(S.prefill)) + '</b>'; };
+    $('#f-extra').oninput = upd; upd();
   }
 }
 function startNew(k, prefill) {
@@ -697,31 +773,43 @@ function addEmp() {
   };
 }
 function keepForm() {
-  ['date', 'amount', 'desc', 'who', 'notes', 'cat', 'inv', 'cno', 'emp', 'reason'].forEach(k => { const e = $('#f-' + k); if (e) S.prefill[k] = e.value; });
+  ['date', 'amount', 'desc', 'who', 'notes', 'cat', 'inv', 'cno', 'emp', 'reason', 'extra'].forEach(k => { const e = $('#f-' + k); if (e) S.prefill[k] = e.value; });
 }
 
 function reviewNew() {
   keepForm();
-  const K = kindOf(S.newKind), p = S.prefill, d = D(), T = totals(d);
-  const amount = Math.round(Number(p.amount) * 100) / 100;
+  const p = S.prefill, d = D(), T = totals(d);
   const bad = m => toast(m, 3200);
+  let kind = S.newKind;
+  if (kind === 'car') {
+    if (!cars()[p.car]) return bad('Choose the car');
+    if (!p.item) return bad('Choose the item');
+    if (p.item === 'أخرى' && !(p.extra || '').trim()) return bad('Write what the expense was');
+    if (!(p.who || '').trim()) return bad('Write the driver name');
+    kind = p.mode || 'expense';
+    p.desc = carDesc(p);
+    if (kind === 'custodyIssue') p.emp = p.who.trim();
+    if (kind === 'custodyIssue' || kind === 'custodyReturn') p.cat = '';
+  }
+  const K = kindOf(kind);
+  const amount = Math.round(Number(p.amount) * 100) / 100;
   if (!p.date) return bad('Choose the date');
   if (!(amount > 0)) return bad('Enter the amount');
-  if ((S.newKind === 'expense' || S.newKind === 'custodyInvoice') && !p.cat) return bad('Choose the expense category');
-  if ((S.newKind === 'custodyInvoice' || S.newKind === 'custodyReturn') && !p.cno) return bad('Choose the custody');
-  if (S.newKind === 'custodyIssue' && !p.emp) return bad('Choose the employee');
-  if (S.newKind === 'correction' && !p.reason) return bad('Write the reason');
-  if (['deposit', 'income', 'transferOut', 'expense'].includes(S.newKind) && !p.desc) return bad('Write a description');
+  if ((kind === 'expense' || kind === 'custodyInvoice') && !p.cat) return bad('Choose the expense category');
+  if ((kind === 'custodyInvoice' || kind === 'custodyReturn') && !p.cno) return bad('Choose the custody');
+  if (kind === 'custodyIssue' && !p.emp) return bad('Choose the employee');
+  if (kind === 'correction' && !p.reason) return bad('Write the reason');
+  if (['deposit', 'income', 'transferOut', 'expense'].includes(kind) && !p.desc) return bad('Write a description');
   if (p.date > today()) return bad('The date is in the future');
 
-  const entry = { kind: S.newKind, date: p.date, amount, desc: p.desc, who: p.who, notes: p.notes, cat: p.cat, inv: p.inv, cno: p.cno, emp: p.emp, reason: p.reason, dir: p.dir };
+  const entry = { kind, date: p.date, amount, desc: p.desc, who: p.who, notes: p.notes, cat: p.cat, inv: p.inv, cno: p.cno, emp: p.emp, reason: p.reason, dir: p.dir };
   const c = p.cno ? custody(p.cno) : null;
   let effect = '', warn = '';
   const dir = K.dir === '?' ? p.dir : K.dir;
   if (dir === 'in') effect = `Treasury balance: ${fmt(T.bal)} → <b>${fmt(T.bal + amount)}</b>`;
   else if (dir === 'out') effect = `Treasury balance: ${fmt(T.bal)} → <b>${fmt(T.bal - amount)}</b>`;
   else effect = 'Treasury balance does not change';
-  if (c && (S.newKind === 'custodyInvoice' || S.newKind === 'custodyReturn')) {
+  if (c && (kind === 'custodyInvoice' || kind === 'custodyReturn')) {
     effect += `<br>Custody ${esc(c.no)} remaining: ${fmt(c.rem)} → <b>${fmt(c.rem - amount)}</b>`;
     if (c.rem - amount < -0.004) warn = 'This is more than what is left on the custody. The custody will show "Difference - Review".';
   }
@@ -730,7 +818,7 @@ function reviewNew() {
   if (dup) warn += (warn ? '<br>' : '') + 'A row with the same date, amount and description already exists. Check it is not a duplicate.';
 
   S._pending = entry;
-  modal(mh('Confirm') + `<div class="where" style="font-size:16px"><span>${TN[S.t].toUpperCase()} TREASURY</span><small>${esc(K.label)}</small></div>` + kv([
+  modal(mh('Confirm') + `<div class="where" style="font-size:16px"><span>${TN[S.t].toUpperCase()} TREASURY</span><small>${S.newKind === 'car' ? 'Car expense · ' : ''}${esc(K.label)}</small></div>` + kv([
     ['Date', dd(p.date)], ['Amount', `<b>${fmt(amount)} EGP</b>`],
     ['Custody', c ? esc(c.no + ' · ' + c.emp) : ''], ['Employee', esc(p.emp)], ['Category', esc(p.cat)],
     ['Description', esc(p.desc)], ['Recipient', esc(p.who)], ['Invoice no.', esc(p.inv)], ['Reason', esc(p.reason)], ['Notes', esc(p.notes)],
@@ -840,11 +928,44 @@ function vReports(el, d) {
       <tr class="tot"><td>Total expenses <span class="mut" style="font-weight:400">(cash ${fmt(cashEx)} · custody ${fmt(tex - cashEx)})</span></td><td>${fmt(tex)}</td></tr></table>
     <button class="btn sec" onclick="exportRep()">Export report to Excel</button></div>
   <div class="card"><h2>Employee statement</h2><select id="r-emp"><option value="">Choose employee…</option>${emps.map(e => `<option ${e === emp ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-    <div style="margin-top:10px">${empHtml}</div>${emp ? '<button class="btn sec" onclick="exportEmp()">Export statement to Excel</button>' : ''}</div>`;
+    <div style="margin-top:10px">${empHtml}</div>${emp ? '<button class="btn sec" onclick="exportEmp()">Export statement to Excel</button>' : ''}</div>` + carReport(d, ex);
   $('#r-from').onchange = e => { R.from = e.target.value; render(); };
   $('#r-to').onchange = e => { R.to = e.target.value; render(); };
   $('#r-emp').onchange = e => { R.emp = e.target.value; render(); };
   S._rep = { open, ins, outs, tin, tout, ce, tex, tr, ex };
+}
+const CAR_G = [['fuel', 'Fuel'], ['tolls', 'Tolls'], ['maint', 'Maintenance'], ['other', 'Other']];
+function carReport(d, ex) {
+  const cs = d.settings.cars || [];
+  if (!cs.length) return '';
+  const carCats = ['Fuel', 'Road Tolls', 'Car Maintenance'];
+  const rows = ex.map(r => ({ r, i: carOf(r.desc), g: carGroup(r) })).filter(x => x.i >= 0 || carCats.includes(x.r.cat));
+  const mk = () => ({ fuel: 0, tolls: 0, maint: 0, other: 0, tot: 0, n: 0 });
+  const G = cs.map(mk), un = mk(), all = mk();
+  rows.forEach(x => { for (const o of [x.i >= 0 ? G[x.i] : un, all]) { o[x.g] += x.r.amt; o.tot += x.r.amt; o.n++; } });
+  S._car = { rows, G, un, all };
+  const sub = o => CAR_G.filter(([k]) => o[k]).map(([k, l]) => `${l} ${fmt(o[k])}`).join(' · ') || 'No expenses';
+  const line = (i, title, small, o) => `<div class="row" onclick="openCar(${i})"><div class="rl"><div class="rt" dir="auto">${title}</div><div class="rs">${o.n} rows${small ? ' · ' + small : ''}<br>${sub(o)}</div></div><div class="amt">${fmt(o.tot)}</div></div>`;
+  return `<div class="card"><h2>Cars report</h2><div class="mut" style="font-size:12.5px;margin-top:-4px">Same period as above · ${dd(S.rep.from)} → ${dd(S.rep.to)}</div>
+    <div class="list" style="margin-top:6px">${cs.map((c, i) => line(i, esc(carTag(c)), '', G[i])).join('')}
+    ${un.n ? line(-1, 'Car expenses without a car', 'plate/color not written in the description', un) : ''}</div>
+    <table class="rep" style="margin-top:10px">${CAR_G.map(([k, l]) => `<tr><td>${l}</td><td>${fmt(all[k])}</td></tr>`).join('')}<tr class="tot"><td>Total cars</td><td>${fmt(all.tot)}</td></tr></table>
+    <button class="btn sec" onclick="exportCars()">Export cars report to Excel</button></div>`;
+}
+function openCar(i) {
+  const C = S._car, c = cars()[i], o = i >= 0 ? C.G[i] : C.un;
+  const list = C.rows.filter(x => x.i === i).sort((a, b) => b.r.date.localeCompare(a.r.date));
+  modal(mh(i >= 0 ? `<span dir="auto">${esc(carTag(c))}</span>` : 'Without a car') + `<div class="where"><span>${TN[S.t]} · ${dd(S.rep.from)} → ${dd(S.rep.to)}</span></div>
+    <table class="rep">${CAR_G.map(([k, l]) => `<tr><td>${l}</td><td>${fmt(o[k])}</td></tr>`).join('')}<tr class="tot"><td>Total</td><td>${fmt(o.tot)}</td></tr></table>
+    <div class="card" style="padding:0 14px;margin:12px 0 0"><div class="list" style="margin:0 -14px">${list.map(x => eRow(x.r)).join('') || '<div class="empty">No rows</div>'}</div></div>`
+    + (i >= 0 && owner() ? `<div class="btns"><button class="btn" onclick="closeModal();startNew('car',{car:${i}})">+ Car expense</button></div>` : ''));
+}
+function exportCars() {
+  const C = S._car, R = S.rep, cs = cars(), name = i => i >= 0 ? carTag(cs[i]) : 'Without a car';
+  const sum = cs.map((c, i) => [i, C.G[i]]).concat(C.un.n ? [[-1, C.un]] : []).map(([i, o]) => ({ Car: name(i), Fuel: o.fuel, Tolls: o.tolls, Maintenance: o.maint, Other: o.other, Total: o.tot, Rows: o.n }));
+  sum.push({ Car: 'Total', Fuel: C.all.fuel, Tolls: C.all.tolls, Maintenance: C.all.maint, Other: C.all.other, Total: C.all.tot, Rows: C.all.n });
+  exportX(`${TN[S.t]} cars ${R.from} to ${R.to}`, [['By car', sum],
+    ['Rows', C.rows.slice().sort((a, b) => a.r.date.localeCompare(b.r.date)).map(x => ({ Date: dd(x.r.date), Car: name(x.i), Group: (CAR_G.find(g => g[0] === x.g) || [])[1], Category: x.r.cat, Description: x.r.desc, Driver: x.r.who, Amount: x.r.amt, 'Invoice No.': x.r.inv, 'Custody No.': x.r.cno, Image: x.r.img }))]]);
 }
 function repRange(k) {
   const n = new Date(), R = S.rep;
@@ -927,12 +1048,13 @@ let DB;
 function demoSeed() {
   let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const day = n => iso(new Date(Date.now() - n * 864e5));
-  const mk = (opening, emps, cats, types) => ({ opening, emps, cats, types, T: [], E: [], C: [], A: [] });
+  const CARS = [{ color: 'الرمادي', plate: 'ب س ر ٩١٤', driver: 'عمر محمد' }, { color: 'الخضراء', plate: 'ق و ن ٦٩٥٢', driver: 'اسلام سيد' }, { color: 'البيضاء', plate: 'ق ب ص ٦٨٦٩', driver: 'زياد اسماعيل' }, { color: 'الجديدة', plate: 'ق ب ف ٢٩٦٩', driver: 'جمال عبدالعظيم' }];
+  const mk = (opening, emps, cats, types) => ({ opening, emps, cats, types, cars: CARS, T: [], E: [], C: [], A: [] });
   DB = {
     flake: mk(39165, ['عبد الرحمن امام', 'اسلام سيد', 'ياسر حلمى', 'وليد'], ['Fuel', 'Road Tolls', 'Car Maintenance', 'Purchases', 'Supplies', 'Transport', 'Meals', 'Other'], ['Cash Deposit', 'Cash Expense', 'Custody Issued', 'Custody Return', 'Other Income', 'Correction Entry', 'Transfer Out']),
     factory: mk(0, ['مهندس محمد', 'أحمد خالد', 'أحمد سعيد', 'كمال سعيد'], ['Fuel', 'Car Maintenance', 'Purchases', 'Supplies', 'Maintenance', 'Transport', 'Other', 'Employee Advances'], ['Cash Deposit', 'Cash Expense', 'Custody Issued', 'Custody Return', 'Other Income', 'Correction Entry'])
   };
-  const descs = ['شراء مسمار وزوايا', 'فاتورة خشب', 'بنزين العربية', 'صيانة موتور', 'انتقالات', 'غداء العمال', 'شراء غراء'];
+  const descs = ['شراء مسمار وزوايا', 'فاتورة خشب', 'فاتورة جاز - السيارة ق و ن ٦٩٥٢', 'كارتات - العربية الرمادي ب س ر ٩١٤', 'صيانة كاوتش - السيارة الجديدة ق ب ف ٢٩٦٩', 'انتقالات', 'غداء العمال', 'جاز - السيارة ق ب ص ٦٨٦٩'];
   for (const t of ['flake', 'factory']) {
     const b = DB[t];
     for (let i = 60; i >= 0; i -= 3) {
@@ -962,7 +1084,7 @@ function demoLoad(t) {
     const status = amt === 0 ? 'Not Issued' : rem < 0 ? 'Difference - Review' : Math.abs(rem) < 0.005 ? 'Settled' : inv + ret > 0 ? 'Partially Settled' : 'Open';
     return Object.assign({ r: i + 2, amt, inv, ret, rem, status }, c);
   });
-  return JSON.parse(JSON.stringify({ t, name: TN[t], settings: { opening: b.opening, types: b.types, cats: b.cats, emps: b.emps }, dash: { 'Overall Reconciliation Status': 'Matched' }, treasury, expenses: b.E.map((r, i) => Object.assign({ r: i + 2 }, r)), custody }));
+  return JSON.parse(JSON.stringify({ t, name: TN[t], settings: { opening: b.opening, types: b.types, cats: b.cats, emps: b.emps, cars: b.cars }, dash: { 'Overall Reconciliation Status': 'Matched' }, treasury, expenses: b.E.map((r, i) => Object.assign({ r: i + 2 }, r)), custody }));
 }
 async function demoApi(q) {
   await new Promise(r => setTimeout(r, 250));
