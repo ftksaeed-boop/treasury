@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treasury</title>
+<meta name="theme-color" content="#0E7490">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('tr_theme');if(t)document.documentElement.setAttribute('data-theme',JSON.parse(t));}catch(e){}})();</script>
+<style>
+:root{
+  --bg:#F4F5F8;--card:#fff;--tx:#17181C;--mut:#6B6F7B;--bd:#E3E5EB;--zebra:#FAFAFC;
+  --in:#15803D;--inb:#E7F6EC;--out:#B42318;--outb:#FDECEA;--warn:#B45309;--warnb:#FFF4E0;
+  --info:#1D4ED8;--infob:#E8EEFF;--shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  --tc:#0E7490;--tcl:#E3F4F8;--tcd:#0B5B70;
+}
+:root[data-t="factory"]{--tc:#B45309;--tcl:#FDF1E3;--tcd:#8A3F06}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1115;--card:#181B21;--tx:#ECEEF2;--mut:#9AA0AD;--bd:#2A2F38;--zebra:#1C2027;
+  --in:#4ADE80;--inb:#12301D;--out:#F87171;--outb:#3A1616;--warn:#FBBF24;--warnb:#3A2A0C;--info:#93B4FF;--infob:#1A2440;
+  --shadow:none;--tcl:#0F2C34}
+  :root:not([data-theme="light"])[data-t="factory"]{--tcl:#3A2410}}
+:root[data-theme="dark"]{
+  --bg:#0F1115;--card:#181B21;--tx:#ECEEF2;--mut:#9AA0AD;--bd:#2A2F38;--zebra:#1C2027;
+  --in:#4ADE80;--inb:#12301D;--out:#F87171;--outb:#3A1616;--warn:#FBBF24;--warnb:#3A2A0C;--info:#93B4FF;--infob:#1A2440;
+  --shadow:none;--tcl:#0F2C34}
+:root[data-theme="dark"][data-t="factory"]{--tcl:#3A2410}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 Inter,"Segoe UI","Noto Sans Arabic",Tahoma,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.mut{color:var(--mut)}
+.wrap{max-width:780px;margin:0 auto;padding:0 16px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:var(--tc);color:#fff;padding-top:env(safe-area-inset-top);transition:background .25s}
+.hb{display:flex;align-items:center;gap:8px;height:56px}
+.brand{font-weight:700;font-size:17px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font-weight:500;font-size:11.5px;opacity:.85;letter-spacing:.3px;text-transform:uppercase}
+.ib{background:rgba(255,255,255,.14);border:0;color:#fff;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none}
+.ib:active{background:rgba(255,255,255,.28)}
+.ib svg{width:20px;height:20px}
+.spin svg{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.tsw{display:flex;background:rgba(0,0,0,.18);border-radius:12px;padding:3px;margin:0 0 10px}
+.tsw button{flex:1;border:0;background:transparent;color:#fff;opacity:.8;padding:8px 6px;border-radius:9px;font-weight:600;cursor:pointer}
+.tsw button.on{background:#fff;color:var(--tcd);opacity:1}
+/* main */
+main{padding:14px 0 96px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
+h2{font-size:15px;margin:0 0 10px;font-weight:700}
+h3{font-size:13px;margin:16px 0 8px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.hero{background:var(--tc);color:#fff;border:0}
+.hero .l{opacity:.85;font-size:13px}
+.hero .v{font-size:32px;font-weight:700;letter-spacing:-.5px;margin:2px 0;font-variant-numeric:tabular-nums}
+.hero .s{opacity:.85;font-size:12.5px}
+.hero .mm{display:flex;gap:10px;margin-top:12px}
+.hero .mm div{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 10px;font-size:12px}
+.hero .mm b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--zebra);color:var(--mut);border:1px solid var(--bd);white-space:nowrap}
+.chip.ok{background:var(--inb);color:var(--in);border-color:transparent}
+.chip.bad{background:var(--outb);color:var(--out);border-color:transparent}
+.chip.warn{background:var(--warnb);color:var(--warn);border-color:transparent}
+.chip.info{background:var(--infob);color:var(--info);border-color:transparent}
+.banner{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;margin-bottom:12px;font-size:13.5px;cursor:pointer}
+.banner.warn{background:var(--warnb);color:var(--warn)}
+.banner.info{background:var(--tcl);color:var(--tc);font-weight:600}
+/* rows */
+.list{margin:0 -14px -14px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--bd);cursor:pointer}
+.row:active{background:var(--zebra)}
+.rl{flex:1;min-width:0}
+.rt{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt.in{color:var(--in)}.amt.out{color:var(--out)}.amt.neu{color:var(--info)}
+.neg{color:var(--out)}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+/* bars */
+.bar{margin:8px 0}
+.bar .t{display:flex;justify-content:space-between;font-size:13px}
+.bar .b{height:8px;background:var(--zebra);border-radius:99px;margin-top:4px;overflow:hidden;border:1px solid var(--bd)}
+.bar .b i{display:block;height:100%;background:var(--tc);border-radius:99px}
+/* forms */
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card);outline:none;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--tc);box-shadow:0 0 0 3px var(--tcl)}
+textarea{min-height:70px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two>div{min-width:0}
+input[type=date]{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px}
+html,body{overflow-x:hidden}
+.two label{margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;background:var(--tc);color:#fff;font-weight:600;padding:12px 16px;border-radius:11px;cursor:pointer;width:100%;margin-top:16px;font-size:15.5px}
+.btn.sec{background:var(--zebra);color:var(--tx);border:1px solid var(--bd)}
+.btn.sm{width:auto;padding:8px 12px;margin:0;font-size:13.5px}
+.btn.danger{background:var(--out)}
+.btn:disabled{opacity:.55}
+.btns{display:flex;gap:10px}.btns .btn{flex:1}
+.seg{display:flex;background:var(--zebra);border:1px solid var(--bd);border-radius:11px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:8px;font-weight:600;color:var(--mut);cursor:pointer;font-size:13.5px}
+.seg button.on{background:var(--card);color:var(--tx);box-shadow:var(--shadow)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;text-align:left;cursor:pointer;box-shadow:var(--shadow)}
+.tile b{display:block;font-size:14.5px}
+.tile span{font-size:12px;color:var(--mut)}
+.tile i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.tile .in{background:var(--in)}.tile .out{background:var(--out)}.tile .neu{background:var(--info)}.tile .cor{background:var(--warn)}
+.where{background:var(--tc);color:#fff;border-radius:12px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.where small{font-weight:500;opacity:.9}
+.hint{font-size:12.5px;padding:8px 10px;border-radius:9px;margin-top:8px}
+.hint.warn{background:var(--warnb);color:var(--warn)}
+.hint.info{background:var(--infob);color:var(--info)}
+.photo{display:flex;gap:10px;align-items:center;margin-top:6px}
+.photo img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--bd)}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
+.filters input,.filters select{padding:9px 10px;font-size:14px}
+.filters .full{grid-column:1/-1}
+.sumline{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0 10px;gap:8px;flex-wrap:wrap}
+/* kv */
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv dt{color:var(--mut)}.kv dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+table.rep{width:100%;border-collapse:collapse;font-size:14px}
+table.rep td{padding:7px 0;border-bottom:1px solid var(--bd)}
+table.rep td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+table.rep tr.tot td{font-weight:700;border-bottom:0;padding-top:10px}
+/* nav */
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+nav .wrap{display:flex}
+nav button{flex:1;border:0;background:transparent;padding:8px 2px 9px;color:var(--mut);font-size:11.5px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px}
+nav button.on{color:var(--tc)}
+nav .plus span{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--tc);color:#fff;margin-top:-4px}
+nav .plus span svg{width:22px;height:22px}
+/* modal */
+#ov{position:fixed;inset:0;background:rgba(10,12,16,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+#md{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:620px){#ov{align-items:center}#md{border-radius:18px}}
+#md .mh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#md .mh h2{flex:1;margin:0;font-size:17px}
+.x{border:0;background:var(--zebra);width:34px;height:34px;border-radius:9px;cursor:pointer;font-size:18px;color:var(--mut)}
+#md img.full{width:100%;border-radius:12px;border:1px solid var(--bd)}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#17181C;color:#fff;padding:10px 16px;border-radius:11px;font-size:14px;z-index:60;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--bg)}
+.lg{width:100%;max-width:340px;text-align:center}
+.lg .logo{width:56px;height:56px;border-radius:16px;background:#0E7490;display:grid;place-items:center;margin:0 auto 12px;color:#fff}
+.lg h1{font-size:21px;margin:0 0 4px}
+#pin{text-align:center;letter-spacing:14px;font-size:28px;padding:12px;margin-top:18px}
+#pin::placeholder{letter-spacing:4px;font-size:15px}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{padding:15px 0;font-size:21px;font-weight:600;border-radius:13px;border:1px solid var(--bd);background:var(--card);cursor:pointer}
+.pad button:active{background:var(--zebra)}
+.err{color:var(--out);font-size:13.5px;min-height:20px;margin-top:8px}
+.demo{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#7C3AED;color:#fff;font-size:10px;font-weight:700;padding:2px 9px;border-radius:0 0 8px 8px;z-index:70}
+</style>
+</head>
+<body>
+
+<!-- SETUP / LOGIN -->
+<section id="login" class="hide">
+  <div class="lg">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+    <h1>Treasury</h1>
+    <div class="mut" id="lg-sub">Flaketech &amp; Factory cash</div>
+    <div id="lg-setup" class="hide" style="text-align:left">
+      <label>Apps Script web app URL</label>
+      <input id="api-in" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+      <button class="btn" id="api-save">Continue</button>
+      <div class="err" id="api-err"></div>
+    </div>
+    <div id="lg-pin">
+      <input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" autocomplete="off">
+      <div class="pad" id="pad"></div>
+      <button class="btn" id="pin-go">Sign in</button>
+      <div class="err" id="pin-err"></div>
+    </div>
+  </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hide">
+  <header>
+    <div class="wrap">
+      <div class="hb">
+        <div class="brand"><small id="hd-role">Treasury</small><span id="hd-name">Flaketech</span></div>
+        <button class="ib" id="hd-ref" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+        <button class="ib" id="hd-theme" title="Theme" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        <button class="ib" id="hd-menu" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+      </div>
+      <div class="tsw" id="tsw">
+        <button data-t="flake">Flaketech</button>
+        <button data-t="factory">Factory</button>
+      </div>
+    </div>
+  </header>
+  <main><div class="wrap" id="view"></div></main>
+  <nav><div class="wrap" id="nav">
+    <button data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+    <button data-v="logs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Logs</button>
+    <button data-v="new" class="plus" id="nav-new"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>New</button>
+    <button data-v="custody"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 20a6.5 6.5 0 0 0-3-5.5"/></svg>Custody</button>
+    <button data-v="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Reports</button>
+  </div></nav>
+</section>
+
+<div id="ov" class="hide"><div id="md"></div></div>
+<div id="toast" class="hide"></div>
+
+<script>
+/* ============ CONFIG ============ */
+// Paste the Apps Script web-app URL (ends with /exec) here, or enter it in the app on first open.
+const API_URL = 'https://script.google.com/macros/s/AKfycby808yqk9yoi7A3cN7DWpNmGaDsfkAbBSrg4DBV669rZ4rjVP8YJiMrEq_ZL0F3ZBOP/exec';
+const TN = { flake: 'Flaketech', factory: 'Factory' };
+const DEMO = /[?&]demo\b/.test(location.search);
+
+/* ============ UTIL ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => { n = Number(n) || 0; const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return n < -0.004 ? '(' + s + ')' : s; };
+const money = n => `<span class="${Number(n) < -0.004 ? 'neg' : ''}">${fmt(n)}</span>`;
+const dd = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(0, 4) : (s || '');
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const today = () => iso(new Date());
+const monthStart = () => today().slice(0, 8) + '01';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+let toastT;
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hide'), ms || 2800); }
+
+/* ============ STATE ============ */
+const S = {
+  api: DEMO ? 'demo' : (API_URL || LS.get('tr_api', '')),
+  token: LS.get(DEMO ? 'trd_token' : 'tr_token', ''),
+  role: LS.get(DEMO ? 'trd_role' : 'tr_role', ''),
+  t: LS.get('tr_t', 'flake'),
+  view: 'home', data: {}, loading: false,
+  logTab: 'T', lf: { q: '', from: '', to: '', type: '', limit: 60 },
+  custTab: 'open', cq: '',
+  newKind: null, prefill: null, photo: null,
+  rep: { from: monthStart(), to: today(), emp: '' }
+};
+const QK = DEMO ? 'trd_queue' : 'tr_queue';
+let queue = LS.get(QK, []);
+const saveQ = () => { if (!LS.set(QK, queue)) toast('Phone storage is full - could not keep the offline entry'); };
+const owner = () => S.role === 'owner';
+const D = () => S.data[S.t];
+
+/* ============ API ============ */
+async function api(action, body) {
+  body = Object.assign({ action, token: S.token }, body || {});
+  if (DEMO) return demoApi(body);
+  let r;
+  try {
+    r = await fetch(S.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  } catch (e) { const er = new Error('No connection'); er.network = true; throw er; }
+  let j;
+  try { j = await r.json(); } catch (e) { throw new Error('The server did not answer correctly. Check the web-app URL and that it is deployed for "Anyone".'); }
+  if (!j.ok) {
+    const er = new Error(j.error || 'Error');
+    if (j.auth) { signOut(true); }
+    throw er;
+  }
+  return j;
+}
+
+/* ============ BOOT / LOGIN ============ */
+function applyT() {
+  document.documentElement.setAttribute('data-t', S.t);
+  document.querySelector('meta[name=theme-color]').content = S.t === 'factory' ? '#B45309' : '#0E7490';
+  $('#hd-name').textContent = TN[S.t] + ' treasury';
+  $('#hd-role').textContent = owner() ? 'Owner' : 'View only';
+  document.querySelectorAll('#tsw button').forEach(b => b.classList.toggle('on', b.dataset.t === S.t));
+  $('#nav-new').classList.toggle('hide', !owner());
+}
+
+function boot() {
+  if (DEMO) { const b = document.createElement('div'); b.className = 'demo'; b.textContent = 'DEMO DATA'; document.body.appendChild(b); }
+  const pad = $('#pad');
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'].forEach(k => {
+    const b = document.createElement('button'); b.textContent = k; b.type = 'button';
+    b.onclick = () => { const p = $('#pin'); if (k === 'C') p.value = ''; else if (k === '⌫') p.value = p.value.slice(0, -1); else if (p.value.length < 8) p.value += k; };
+    pad.appendChild(b);
+  });
+  $('#pin-go').onclick = doLogin;
+  $('#pin').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+  $('#api-save').onclick = () => {
+    const v = $('#api-in').value.trim();
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(v)) { $('#api-err').textContent = 'Paste the full URL that ends with /exec'; return; }
+    S.api = v; LS.set('tr_api', v); showLogin();
+  };
+  document.querySelectorAll('#tsw button').forEach(b => b.onclick = () => switchT(b.dataset.t));
+  document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#hd-ref').onclick = () => refresh(true);
+  $('#hd-theme').onclick = toggleTheme;
+  $('#hd-menu').onclick = openSettings;
+  $('#ov').onclick = e => { if (e.target.id === 'ov') closeModal(); };
+  window.addEventListener('online', syncQueue);
+
+  if (!S.api) showSetup();
+  else if (!S.token) showLogin();
+  else showApp();
+}
+
+function showSetup() { $('#app').classList.add('hide'); $('#login').classList.remove('hide'); $('#lg-setup').classList.remove('hide'); $('#lg-pin').classList.add('hide'); }
+function showLogin() {
+  $('#app').classList.add('hide'); $('#login').classList.remove('hide');
+  $('#lg-setup').classList.add('hide'); $('#lg-pin').classList.remove('hide');
+  $('#pin').value = ''; $('#pin-err').textContent = DEMO ? 'Demo: owner PIN 1234, viewer PIN 0000' : '';
+  setTimeout(() => $('#pin').focus(), 50);
+}
+async function doLogin() {
+  const pin = $('#pin').value.trim();
+  if (!/^\d{4,8}$/.test(pin)) { $('#pin-err').textContent = 'PIN is 4-8 digits'; return; }
+  $('#pin-go').disabled = true; $('#pin-err').textContent = '';
+  try {
+    const r = await api('login', { pin });
+    S.token = r.token; S.role = r.role;
+    LS.set(DEMO ? 'trd_token' : 'tr_token', r.token); LS.set(DEMO ? 'trd_role' : 'tr_role', r.role);
+    showApp();
+    if (r.defaultPin) setTimeout(() => { openPin(true); }, 400);
+  } catch (e) { $('#pin-err').textContent = e.message; }
+  finally { $('#pin-go').disabled = false; }
+}
+function signOut(expired) {
+  S.token = ''; S.role = '';
+  LS.del(DEMO ? 'trd_token' : 'tr_token'); LS.del(DEMO ? 'trd_role' : 'tr_role');
+  closeModal(); showLogin();
+  if (expired === true) $('#pin-err').textContent = 'Please sign in again.';
+}
+
+function showApp() {
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  ['flake', 'factory'].forEach(t => { const c = LS.get((DEMO ? 'trd_c_' : 'tr_c_') + t, null); if (c) S.data[t] = c; });
+  applyT(); go('home'); refresh(); syncQueue();
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const nx = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', nx); LS.set('tr_theme', nx);
+}
+
+function switchT(t) {
+  if (t === S.t) return;
+  if (S.view === 'new' && S.newKind && !confirm('Discard the entry you started?')) return;
+  S.t = t; LS.set('tr_t', t); S.newKind = null; S.prefill = null; S.photo = null;
+  applyT(); render(); toast('Now working on the ' + TN[t] + ' treasury');
+  refresh();
+}
+
+async function refresh(manual) {
+  const t = S.t;
+  S.loading = true; $('#hd-ref').classList.add('spin');
+  try {
+    const d = await api('load', { t });
+    S.data[t] = d; LS.set((DEMO ? 'trd_c_' : 'tr_c_') + t, d);
+    if (t === S.t) render();
+    if (manual) toast('Up to date');
+  } catch (e) {
+    if (e.network) toast(D() ? 'Offline - showing the last saved copy' : 'No connection');
+    else toast(e.message, 4000);
+    if (t === S.t) render();
+  } finally { S.loading = false; $('#hd-ref').classList.remove('spin'); }
+}
+
+function go(v) {
+  if (v === 'new' && !owner()) return;
+  S.view = v;
+  if (v !== 'new') { S.newKind = null; S.prefill = null; S.photo = null; }
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  render(); window.scrollTo(0, 0);
+}
+
+function render() {
+  const el = $('#view'), d = D();
+  if (!d) { el.innerHTML = `<div class="card empty">${S.loading ? 'Loading ' + TN[S.t] + '…' : 'No data yet. Tap refresh.'}</div>`; return; }
+  ({ home: vHome, logs: vLogs, new: vNew, custody: vCustody, reports: vReports })[S.view](el, d);
+}
+
+/* ============ CALCS ============ */
+function totals(d) {
+  let inn = 0, out = 0, rec = 0;
+  d.treasury.forEach(r => { inn += r.inA; out += r.outA; if (r.type === 'Cash Deposit' || r.type === 'Other Income') rec += r.inA; });
+  return {
+    bal: d.settings.opening + inn - out, inn, out, rec,
+    exp: d.expenses.reduce((a, r) => a + r.amt, 0),
+    openC: d.custody.reduce((a, c) => a + c.rem, 0),
+    unsettled: d.custody.filter(c => c.no && c.status !== 'Settled').length
+  };
+}
+const statusChip = s => `<span class="chip ${s === 'Settled' ? 'ok' : /Review/.test(s) ? 'bad' : s === 'Open' ? 'warn' : 'info'}">${esc(s || '—')}</span>`;
+const custody = no => D().custody.find(c => c.no === no);
+const balAt = (d, date) => d.settings.opening + d.treasury.filter(r => r.date && r.date < date).reduce((a, r) => a + r.inA - r.outA, 0);
+
+/* ============ ROWS ============ */
+function tRow(r) {
+  const isIn = r.inA > 0;
+  return `<div class="row" onclick="openT(${r.r})"><div class="rl"><div class="rt" dir="auto">${esc(r.desc || r.type)}</div>
+  <div class="rs">${dd(r.date)} · ${esc(r.no)} · ${esc(r.type)}${r.cno ? ' · ' + esc(r.cno) : ''}${r.who ? ' · <span dir="auto">' + esc(r.who) + '</span>' : ''}</div></div>
+  <div class="amt ${isIn ? 'in' : 'out'}">${isIn ? '+' : '−'}${fmt(isIn ? r.inA : r.outA)}</div></div>`;
+}
+function eRow(r) {
+  return `<div class="row" onclick="openE(${r.r})"><div class="rl"><div class="rt" dir="auto">${r.img ? '📎 ' : ''}${esc(r.desc || r.cat)}</div>
+  <div class="rs">${dd(r.date)} · ${esc(r.cat)}${r.cno ? ' · ' + esc(r.cno) : ' · cash'}${r.who ? ' · <span dir="auto">' + esc(r.who) + '</span>' : ''}</div></div>
+  <div class="amt">${fmt(r.amt)}</div></div>`;
+}
+function cRow(c) {
+  return `<div class="row" onclick="openC('${esc(c.no)}')"><div class="rl"><div class="rt"><span dir="auto">${esc(c.emp)}</span> <span class="mut" style="font-weight:500">· ${esc(c.no)}</span></div>
+  <div class="rs">${dd(c.date)} · issued ${fmt(c.amt)} · invoices ${fmt(c.inv)} · returned ${fmt(c.ret)}</div></div>
+  <div style="text-align:right"><div class="amt">${fmt(c.rem)}</div>${statusChip(c.status)}</div></div>`;
+}
+
+/* ============ HOME ============ */
+function vHome(el, d) {
+  const T = totals(d), m = today().slice(0, 7);
+  let mi = 0, mo = 0; d.treasury.forEach(r => { if (r.date.startsWith(m)) { mi += r.inA; mo += r.outA; } });
+  const rk = Object.keys(d.dash || {}).find(k => /reconciliation status/i.test(k));
+  const rs = rk ? String(d.dash[rk]) : '';
+  const last = d.treasury.length ? d.treasury[d.treasury.length - 1].date : '';
+  const cats = {}; d.expenses.forEach(r => { if (r.date.startsWith(m)) cats[r.cat] = (cats[r.cat] || 0) + r.amt; });
+  const ce = Object.entries(cats).sort((a, b) => b[1] - a[1]); const mx = ce.length ? ce[0][1] : 1;
+  const qn = queue.filter(q => q.t === S.t).length;
+  el.innerHTML = `
+  ${qn ? `<div class="banner warn" onclick="openSettings()">⏳ ${qn} entr${qn > 1 ? 'ies' : 'y'} saved offline, waiting to sync</div>` : ''}
+  <div class="card hero">
+    <div class="l">Current balance · ${TN[S.t]}</div>
+    <div class="v">${fmt(T.bal)} <span style="font-size:15px;font-weight:600;opacity:.8">EGP</span></div>
+    <div class="s">Last movement ${dd(last) || '—'}${rs ? ' · Reconciliation: ' + esc(rs) : ''}</div>
+    <div class="mm"><div>In this month<b>+${fmt(mi)}</b></div><div>Out this month<b>−${fmt(mo)}</b></div></div>
+  </div>
+  ${T.bal < 0 ? `<div class="banner warn">⚠ The balance is negative - a deposit may be missing from the Treasury Log.</div>` : ''}
+  <div class="kp">
+    <div class="kpi"><div class="l">Total receipts</div><div class="v">${fmt(T.rec)}</div></div>
+    <div class="kpi"><div class="l">Total expenses</div><div class="v">${fmt(T.exp)}</div></div>
+    <div class="kpi" onclick="S.custTab='open';go('custody')" style="cursor:pointer"><div class="l">Open custody balance</div><div class="v">${fmt(T.openC)}</div></div>
+    <div class="kpi" onclick="S.custTab='open';go('custody')" style="cursor:pointer"><div class="l">Unsettled custodies</div><div class="v">${T.unsettled}</div></div>
+  </div>
+  <div class="card"><h2>Expenses this month</h2>
+    ${ce.length ? ce.map(([c, v]) => `<div class="bar"><div class="t"><span>${esc(c)}</span><b>${fmt(v)}</b></div><div class="b"><i style="width:${Math.max(2, v / mx * 100)}%"></i></div></div>`).join('') : '<div class="mut">No expenses recorded this month.</div>'}
+  </div>
+  <div class="card"><div class="sumline" style="margin:0 0 6px"><h2 style="margin:0">Recent movements</h2><button class="btn sec sm" onclick="S.logTab='T';go('logs')">All</button></div>
+    <div class="list">${d.treasury.slice(-8).reverse().map(tRow).join('') || '<div class="empty">No movements</div>'}</div>
+  </div>`;
+}
+
+/* ============ LOGS ============ */
+function vLogs(el, d) {
+  const f = S.lf, isT = S.logTab === 'T';
+  const q = f.q.trim().toLowerCase();
+  let rows = isT ? d.treasury.slice() : d.expenses.slice();
+  rows = rows.filter(r => (!f.from || r.date >= f.from) && (!f.to || r.date <= f.to)
+    && (!f.type || (isT ? r.type === f.type : (f.type === '__cash' ? !r.cno : f.type === '__cust' ? !!r.cno : r.cat === f.type)))
+    && (!q || Object.values(r).join(' ').toLowerCase().includes(q)));
+  rows.reverse();
+  let sum = '';
+  if (isT) { const i = rows.reduce((a, r) => a + r.inA, 0), o = rows.reduce((a, r) => a + r.outA, 0); sum = `<span class="chip ok">In ${fmt(i)}</span> <span class="chip bad">Out ${fmt(o)}</span>`; }
+  else sum = `<span class="chip info">Total ${fmt(rows.reduce((a, r) => a + r.amt, 0))}</span>`;
+  const opts = isT ? d.settings.types.map(t => `<option ${f.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')
+    : `<option value="__cash" ${f.type === '__cash' ? 'selected' : ''}>Cash expenses only</option><option value="__cust" ${f.type === '__cust' ? 'selected' : ''}>Custody invoices only</option>` + d.settings.cats.map(t => `<option ${f.type === t ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  el.innerHTML = `
+  <div class="seg"><button class="${isT ? 'on' : ''}" onclick="S.logTab='T';S.lf.type='';S.lf.limit=60;render()">Treasury log</button><button class="${!isT ? 'on' : ''}" onclick="S.logTab='E';S.lf.type='';S.lf.limit=60;render()">Expense log</button></div>
+  <div class="filters">
+    <input class="full" id="lf-q" placeholder="Search description, name, number…" value="${esc(f.q)}" dir="auto">
+    <input type="date" id="lf-from" value="${f.from}" aria-label="From">
+    <input type="date" id="lf-to" value="${f.to}" aria-label="To">
+    <select class="full" id="lf-type"><option value="">${isT ? 'All movement types' : 'All categories'}</option>${opts}</select>
+  </div>
+  <div class="sumline"><span class="mut">${rows.length} rows</span><span>${sum}</span><button class="btn sec sm" onclick="exportLogs()">Export to Excel</button></div>
+  <div class="card" style="padding-bottom:0"><div class="list" style="margin-top:-14px">${rows.slice(0, f.limit).map(isT ? tRow : eRow).join('') || '<div class="empty">Nothing matches</div>'}</div>
+  ${rows.length > f.limit ? `<div style="padding:12px 0 14px"><button class="btn sec" style="margin:0" onclick="S.lf.limit+=100;render()">Show more (${rows.length - f.limit} left)</button></div>` : '<div style="height:14px"></div>'}</div>`;
+  let tm;
+  $('#lf-q').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { S.lf.q = e.target.value; S.lf.limit = 60; render(); const i = $('#lf-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  $('#lf-from').onchange = e => { S.lf.from = e.target.value; render(); };
+  $('#lf-to').onchange = e => { S.lf.to = e.target.value; render(); };
+  $('#lf-type').onchange = e => { S.lf.type = e.target.value; render(); };
+  S._logRows = rows;
+}
+function exportLogs() {
+  const rows = S._logRows || [], isT = S.logTab === 'T';
+  const data = rows.slice().reverse().map(r => isT
+    ? { 'Date': dd(r.date), 'Movement No.': r.no, 'Type': r.type, 'Description': r.desc, 'Recipient': r.who, 'In': r.inA || '', 'Out': r.outA || '', 'Balance After': r.bal, 'Custody No.': r.cno, 'Notes': r.notes }
+    : { 'Date': dd(r.date), 'Category': r.cat, 'Description': r.desc, 'Recipient': r.who, 'Amount': r.amt, 'Invoice No.': r.inv, 'Custody No.': r.cno, 'Notes': r.notes, 'Image': r.img });
+  exportX(`${TN[S.t]} ${isT ? 'Treasury' : 'Expense'} log ${today()}`, [[isT ? 'Treasury Log' : 'Expense Log', data]]);
+}
+
+/* ============ DETAILS / EDIT ============ */
+function modal(html) { $('#md').innerHTML = html; $('#ov').classList.remove('hide'); document.body.style.overflow = 'hidden'; }
+function closeModal() { $('#ov').classList.add('hide'); $('#md').innerHTML = ''; document.body.style.overflow = ''; }
+const mh = t => `<div class="mh"><h2>${t}</h2><button class="x" onclick="closeModal()" aria-label="Close">×</button></div>`;
+const kv = pairs => `<dl class="kv">${pairs.filter(p => p[1] !== '' && p[1] != null).map(([k, v]) => `<dt>${k}</dt><dd dir="auto">${v}</dd>`).join('')}</dl>`;
+
+function openT(row) {
+  const r = D().treasury.find(x => x.r === row); if (!r) return;
+  const isIn = r.inA > 0;
+  modal(mh(esc(r.no) + ' · ' + esc(r.type)) + `<div class="where"><span>${TN[S.t]} treasury</span><small>row ${r.r}</small></div>` + kv([
+    ['Date', dd(r.date)], ['Description', esc(r.desc)], ['Recipient', esc(r.who)],
+    [isIn ? 'Amount in' : 'Amount out', `<span class="amt ${isIn ? 'in' : 'out'}">${fmt(isIn ? r.inA : r.outA)}</span>`],
+    ['Balance after', money(r.bal)], ['Custody', r.cno ? `<a href="#" onclick="openC('${esc(r.cno)}');return false">${esc(r.cno)}</a>` : ''], ['Notes', esc(r.notes)]
+  ]) + (owner() ? `<button class="btn sec" onclick="editT(${r.r})">Edit / correct</button>` : ''));
+}
+function openE(row) {
+  const r = D().expenses.find(x => x.r === row); if (!r) return;
+  modal(mh('Expense · ' + esc(r.cat)) + `<div class="where"><span>${TN[S.t]} · Expense Log</span><small>row ${r.r}</small></div>` + kv([
+    ['Date', dd(r.date)], ['Category', esc(r.cat)], ['Description', esc(r.desc)], ['Recipient', esc(r.who)],
+    ['Amount', `<b>${fmt(r.amt)}</b>`], ['Invoice no.', esc(r.inv)], ['Paid by', r.cno ? `Custody <a href="#" onclick="openC('${esc(r.cno)}');return false">${esc(r.cno)}</a>` : 'Cash from treasury'], ['Notes', esc(r.notes)]
+  ]) + (r.img ? `<div id="imgbox" style="margin-top:12px"><button class="btn sec" onclick="showImg('${esc(r.img)}')">View invoice image</button></div>` : '')
+    + (owner() ? `<button class="btn sec" onclick="editE(${r.r})">${r.img ? 'Edit' : 'Edit / add image'}</button>` : ''));
+}
+async function showImg(url) {
+  const b = $('#imgbox'); b.innerHTML = '<div class="mut">Loading image…</div>';
+  try { const r = await api('image', { url }); b.innerHTML = `<img class="full" src="${r.data}" alt="Invoice image"><a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Open in Google Drive</a>`; }
+  catch (e) { b.innerHTML = `<div class="hint warn">${esc(e.message)}</div><a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Open in Google Drive</a>`; }
+}
+
+function catOpts(sel) { return D().settings.cats.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
+function empOpts(sel) { const l = D().settings.emps.slice(); if (sel && !l.includes(sel)) l.unshift(sel); return l.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
+const reasonBox = `<label>Reason for the change (goes to the Audit Log)</label><textarea id="ed-reason" dir="auto" placeholder="Required"></textarea>`;
+
+function editT(row) {
+  const r = D().treasury.find(x => x.r === row), isIn = r.inA > 0;
+  modal(mh('Edit ' + esc(r.no)) + `<div class="where"><span>${TN[S.t]} treasury</span><small>${esc(r.type)}</small></div>
+  <div class="two"><div><label>Date</label><input type="date" id="ed-date" value="${r.date}"></div><div><label>${isIn ? 'Amount in' : 'Amount out'}</label><input type="number" inputmode="decimal" step="0.01" min="0" id="ed-amount" value="${isIn ? r.inA : r.outA}"></div></div>
+  <label>Description</label><input id="ed-desc" dir="auto" value="${esc(r.desc)}">
+  <label>Recipient / beneficiary</label><input id="ed-who" dir="auto" value="${esc(r.who)}">
+  <label>Notes</label><input id="ed-notes" dir="auto" value="${esc(r.notes)}">
+  ${r.type === 'Cash Expense' ? '<div class="hint info">If this expense was recorded by the app, its Expense Log row is updated too.</div>' : ''}
+  ${reasonBox}<div class="hint info">Set the amount to 0 to cancel this movement. Nothing is deleted.</div>
+  <button class="btn" id="ed-go">Save change</button>`);
+  $('#ed-go').onclick = () => submitEdit('T', row, r.no, {
+    date: [r.date, $('#ed-date').value], amount: [isIn ? r.inA : r.outA, $('#ed-amount').value, 'n'],
+    desc: [r.desc, $('#ed-desc').value.trim()], who: [r.who, $('#ed-who').value.trim()], notes: [r.notes, $('#ed-notes').value.trim()]
+  });
+}
+function editE(row) {
+  const r = D().expenses.find(x => x.r === row); S.photo = null;
+  modal(mh('Edit expense') + `<div class="where"><span>${TN[S.t]} · Expense Log</span><small>row ${r.r}</small></div>
+  <div class="two"><div><label>Date</label><input type="date" id="ed-date" value="${r.date}"></div><div><label>Amount</label><input type="number" inputmode="decimal" step="0.01" min="0" id="ed-amount" value="${r.amt}"></div></div>
+  <label>Category</label><select id="ed-cat">${catOpts(r.cat)}</select>
+  <label>Description</label><input id="ed-desc" dir="auto" value="${esc(r.desc)}">
+  <div class="two"><div><label>Recipient</label><input id="ed-who" dir="auto" value="${esc(r.who)}"></div><div><label>Invoice no.</label><input id="ed-inv" value="${esc(r.inv)}"></div></div>
+  <label>Notes</label><input id="ed-notes" dir="auto" value="${esc(r.notes)}">
+  ${photoField(r.img ? 'Replace invoice image' : 'Add invoice image')}
+  ${!r.cno && /Ref T-\d{4}/.test(r.notes) ? '<div class="hint info">The matching Treasury Log movement is updated too.</div>' : ''}
+  ${reasonBox}<button class="btn" id="ed-go">Save change</button>`);
+  bindPhoto();
+  $('#ed-go').onclick = () => submitEdit('E', row, { desc: r.desc, amt: r.amt }, {
+    date: [r.date, $('#ed-date').value], amount: [r.amt, $('#ed-amount').value, 'n'], cat: [r.cat, $('#ed-cat').value],
+    desc: [r.desc, $('#ed-desc').value.trim()], who: [r.who, $('#ed-who').value.trim()], inv: [r.inv, $('#ed-inv').value.trim()], notes: [r.notes, $('#ed-notes').value.trim()]
+  });
+}
+function editC(no) {
+  const c = custody(no);
+  modal(mh('Edit custody ' + esc(no)) + `<div class="where"><span>${TN[S.t]} · Custody Log</span><small>row ${c.r}</small></div>
+  <label>Employee</label><select id="ed-emp">${empOpts(c.emp)}</select>
+  <label>Issue date</label><input type="date" id="ed-date" value="${c.date}">
+  <label>Notes</label><input id="ed-notes" dir="auto" value="${esc(c.notes)}">
+  <div class="hint info">Amounts come from the Treasury and Expense logs. To change an amount, edit that movement.</div>
+  ${reasonBox}<button class="btn" id="ed-go">Save change</button>`);
+  $('#ed-go').onclick = () => submitEdit('C', c.r, no, { emp: [c.emp, $('#ed-emp').value], date: [c.date, $('#ed-date').value], notes: [c.notes, $('#ed-notes').value.trim()] });
+}
+async function submitEdit(sheet, row, key, fields) {
+  const changes = {};
+  for (const [k, [o, n, typ]] of Object.entries(fields)) {
+    if (typ === 'n') { const v = Number(n); if (n === '' || !(v >= 0)) return toast('Enter a valid amount'); if (Math.abs(v - Number(o)) > 0.001) changes[k] = v; }
+    else if (String(n) !== String(o)) changes[k] = n;
+  }
+  if (S.photo) changes.photo = S.photo;
+  if (!Object.keys(changes).length) return toast('Nothing changed');
+  const reason = $('#ed-reason').value.trim();
+  if (!reason) { $('#ed-reason').focus(); return toast('Write the reason for the change'); }
+  const b = $('#ed-go'); b.disabled = true; b.textContent = 'Saving…';
+  try {
+    const r = await api('edit', { t: S.t, sheet, row, key, changes, reason });
+    closeModal(); toast(r.linked ? 'Saved (linked row updated too)' : 'Saved and logged in the Audit Log'); S.photo = null; refresh();
+  } catch (e) { b.disabled = false; b.textContent = 'Save change'; toast(e.network ? 'No connection - edits need internet' : e.message, 4000); }
+}
+
+/* ============ PHOTO ============ */
+function photoField(label) {
+  return `<label>${label || 'Invoice image'} <span class="mut" style="font-weight:400">(optional)</span></label>
+  <div class="photo"><input type="file" id="ph-in" accept="image/*" capture="environment" class="hide">
+  <button type="button" class="btn sec sm" onclick="$('#ph-in').click()">📷 Take / choose photo</button>
+  <span id="ph-prev">${S.photo ? `<img src="${S.photo}" alt="">` : ''}</span>
+  ${S.photo ? '<button type="button" class="btn sec sm" onclick="S.photo=null;$(\'#ph-prev\').innerHTML=\'\';this.remove()">Remove</button>' : ''}</div>`;
+}
+function bindPhoto() {
+  const i = $('#ph-in'); if (!i) return;
+  i.onchange = async () => {
+    const f = i.files[0]; if (!f) return;
+    $('#ph-prev').innerHTML = '<span class="mut">Preparing…</span>';
+    try { S.photo = await shrink(f); $('#ph-prev').innerHTML = `<img src="${S.photo}" alt="">`; }
+    catch (e) { $('#ph-prev').innerHTML = ''; toast('Could not read that image'); }
+  };
+}
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const m = 1600, s = Math.min(1, m / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = rej; img.src = url;
+  });
+}
+
+/* ============ NEW ENTRY ============ */
+const KINDS = [
+  { k: 'deposit', label: 'Cash deposit', sub: 'Money into the treasury', dot: 'in', type: 'Cash Deposit', dir: 'in' },
+  { k: 'expense', label: 'Cash expense', sub: 'Paid from treasury + expense', dot: 'out', type: 'Cash Expense', dir: 'out' },
+  { k: 'custodyIssue', label: 'Issue custody', sub: 'Give cash to an employee', dot: 'out', type: 'Custody Issued', dir: 'out' },
+  { k: 'custodyInvoice', label: 'Custody invoice', sub: 'Spent from a custody', dot: 'neu', type: null, dir: null },
+  { k: 'custodyReturn', label: 'Custody return', sub: 'Cash back from a custody', dot: 'in', type: 'Custody Return', dir: 'in' },
+  { k: 'income', label: 'Other income', sub: 'Any other money in', dot: 'in', type: 'Other Income', dir: 'in' },
+  { k: 'transferOut', label: 'Transfer out', sub: 'Money moved out', dot: 'out', type: 'Transfer Out', dir: 'out' },
+  { k: 'correction', label: 'Correction entry', sub: 'Fix a balance mistake', dot: 'cor', type: 'Correction Entry', dir: '?' }
+];
+const kindOf = k => KINDS.find(x => x.k === k);
+
+function vNew(el, d) {
+  if (!S.newKind) {
+    const ks = KINDS.filter(k => !k.type || d.settings.types.includes(k.type));
+    el.innerHTML = `<div class="where"><span>Recording in: ${TN[S.t].toUpperCase()}</span><small>switch at the top</small></div>
+    <div class="tiles">${ks.map(k => `<button class="tile" onclick="startNew('${k.k}')"><b><i class="${k.dot}"></i>${k.label}</b><span>${k.sub}</span></button>`).join('')}</div>`;
+    return;
+  }
+  const K = kindOf(S.newKind), p = S.prefill || {};
+  const openC = d.custody.filter(c => c.no && c.status !== 'Settled').sort((a, b) => b.no.localeCompare(a.no));
+  const allC = d.custody.filter(c => c.no).slice().sort((a, b) => b.no.localeCompare(a.no));
+  const cList = (list, sel) => list.map(c => `<option value="${esc(c.no)}" ${c.no === sel ? 'selected' : ''}>${esc(c.no)} · ${esc(c.emp)} · remaining ${fmt(c.rem)}</option>`).join('');
+  let f = `<div class="two"><div><label>Date</label><input type="date" id="f-date" value="${p.date || today()}"></div>
+  <div><label>Amount (EGP)</label><input type="number" inputmode="decimal" step="0.01" min="0" id="f-amount" value="${p.amount || ''}" placeholder="0.00"></div></div>`;
+  const desc = (lbl) => `<label>${lbl || 'Description'}</label><input id="f-desc" dir="auto" value="${esc(p.desc || '')}">`;
+  const who = (lbl) => `<label>${lbl}</label><input id="f-who" dir="auto" value="${esc(p.who || '')}" list="emp-dl"><datalist id="emp-dl">${d.settings.emps.map(e => `<option value="${esc(e)}">`).join('')}</datalist>`;
+  const notes = `<label>Notes <span class="mut" style="font-weight:400">(optional)</span></label><input id="f-notes" dir="auto" value="${esc(p.notes || '')}">`;
+  const cat = `<label>Expense category</label><select id="f-cat"><option value="">Choose…</option>${catOpts(p.cat)}</select>`;
+  const inv = `<label>Invoice no. <span class="mut" style="font-weight:400">(optional)</span></label><input id="f-inv" value="${esc(p.inv || '')}">`;
+  switch (S.newKind) {
+    case 'deposit': case 'income': f += desc() + who('Received from') + notes; break;
+    case 'transferOut': f += desc() + who('Transferred to') + notes; break;
+    case 'expense': f += cat + desc() + `<div class="two"><div>${who('Paid to')}</div><div>${inv}</div></div>` + photoField() + notes; break;
+    case 'custodyIssue': f += `<label>Employee</label><div style="display:flex;gap:8px"><select id="f-emp"><option value="">Choose…</option>${empOpts(p.emp)}</select><button type="button" class="btn sec sm" onclick="addEmp()">+ New</button></div>` + desc('Purpose / description') + notes
+      + `<div class="hint info">A new custody number is created automatically.</div>`; break;
+    case 'custodyInvoice': f += `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + cat + desc() + inv + photoField() + notes
+      + `<div class="hint info">Recorded in the Expense Log only. The treasury balance does not change.</div>`; break;
+    case 'custodyReturn': f += `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + desc() + notes; break;
+    case 'correction': f += `<label>Direction</label><div class="seg" style="margin:0"><button type="button" id="dir-in" class="${p.dir === 'in' ? 'on' : ''}" onclick="setDir('in')">Add to treasury (+)</button><button type="button" id="dir-out" class="${p.dir !== 'in' ? 'on' : ''}" onclick="setDir('out')">Take from treasury (−)</button></div>
+      <label>Reason (goes to the Audit Log)</label><textarea id="f-reason" dir="auto">${esc(p.reason || '')}</textarea>
+      <label>Linked custody <span class="mut" style="font-weight:400">(optional)</span></label><select id="f-cno"><option value="">None</option>${cList(allC, p.cno)}</select>` + desc() + notes; break;
+  }
+  el.innerHTML = `<div class="where"><span>${K.label} → ${TN[S.t].toUpperCase()}</span><small>${TN[S.t]} sheet</small></div>
+  <div class="card">${f}
+  <div class="btns"><button class="btn sec" onclick="S.newKind=null;S.prefill=null;S.photo=null;render()">Back</button><button class="btn" onclick="reviewNew()">Review</button></div></div>`;
+  if (!S.prefill) S.prefill = {};
+  if (S.newKind === 'correction' && !S.prefill.dir) S.prefill.dir = 'out';
+  bindPhoto();
+  const cs = $('#f-cno');
+  if (cs && S.newKind !== 'correction') {
+    const upd = () => {
+      const c = custody(cs.value); const h = $('#c-hint');
+      if (!c) { h.innerHTML = ''; return; }
+      h.innerHTML = `<div class="hint info"><span dir="auto">${esc(c.emp)}</span> · issued ${fmt(c.amt)} · remaining <b>${fmt(c.rem)}</b></div>`;
+      if (S.newKind === 'custodyReturn' && !$('#f-amount').value) $('#f-amount').value = c.rem > 0 ? c.rem : '';
+    };
+    cs.onchange = upd; upd();
+  }
+}
+function startNew(k, prefill) {
+  if (!owner()) return;
+  S.newKind = k; S.prefill = prefill || {}; S.photo = null;
+  if (S.view !== 'new') go('new'); else { render(); window.scrollTo(0, 0); }
+}
+function setDir(d) { S.prefill.dir = d; $('#dir-in').classList.toggle('on', d === 'in'); $('#dir-out').classList.toggle('on', d === 'out'); }
+const val = id => { const e = $('#' + id); return e ? e.value.trim() : ''; };
+
+function addEmp() {
+  modal(mh('Add employee') + `<div class="where"><span>${TN[S.t]} · Settings list</span></div><label>Name</label><input id="ne-name" dir="auto"><button class="btn" id="ne-go">Add</button>`);
+  $('#ne-name').focus();
+  $('#ne-go').onclick = async () => {
+    const name = val('ne-name'); if (!name) return;
+    $('#ne-go').disabled = true;
+    try {
+      await api('addEmployee', { t: S.t, name });
+      D().settings.emps.push(name); closeModal();
+      keepForm(); S.prefill.emp = name; render(); toast('Employee added');
+    } catch (e) { $('#ne-go').disabled = false; toast(e.network ? 'Needs internet' : e.message, 4000); }
+  };
+}
+function keepForm() {
+  ['date', 'amount', 'desc', 'who', 'notes', 'cat', 'inv', 'cno', 'emp', 'reason'].forEach(k => { const e = $('#f-' + k); if (e) S.prefill[k] = e.value; });
+}
+
+function reviewNew() {
+  keepForm();
+  const K = kindOf(S.newKind), p = S.prefill, d = D(), T = totals(d);
+  const amount = Math.round(Number(p.amount) * 100) / 100;
+  const bad = m => toast(m, 3200);
+  if (!p.date) return bad('Choose the date');
+  if (!(amount > 0)) return bad('Enter the amount');
+  if ((S.newKind === 'expense' || S.newKind === 'custodyInvoice') && !p.cat) return bad('Choose the expense category');
+  if ((S.newKind === 'custodyInvoice' || S.newKind === 'custodyReturn') && !p.cno) return bad('Choose the custody');
+  if (S.newKind === 'custodyIssue' && !p.emp) return bad('Choose the employee');
+  if (S.newKind === 'correction' && !p.reason) return bad('Write the reason');
+  if (['deposit', 'income', 'transferOut', 'expense'].includes(S.newKind) && !p.desc) return bad('Write a description');
+  if (p.date > today()) return bad('The date is in the future');
+
+  const entry = { kind: S.newKind, date: p.date, amount, desc: p.desc, who: p.who, notes: p.notes, cat: p.cat, inv: p.inv, cno: p.cno, emp: p.emp, reason: p.reason, dir: p.dir };
+  const c = p.cno ? custody(p.cno) : null;
+  let effect = '', warn = '';
+  const dir = K.dir === '?' ? p.dir : K.dir;
+  if (dir === 'in') effect = `Treasury balance: ${fmt(T.bal)} → <b>${fmt(T.bal + amount)}</b>`;
+  else if (dir === 'out') effect = `Treasury balance: ${fmt(T.bal)} → <b>${fmt(T.bal - amount)}</b>`;
+  else effect = 'Treasury balance does not change';
+  if (c && (S.newKind === 'custodyInvoice' || S.newKind === 'custodyReturn')) {
+    effect += `<br>Custody ${esc(c.no)} remaining: ${fmt(c.rem)} → <b>${fmt(c.rem - amount)}</b>`;
+    if (c.rem - amount < -0.004) warn = 'This is more than what is left on the custody. The custody will show "Difference - Review".';
+  }
+  if (dir === 'out' && T.bal - amount < 0) warn = 'The treasury balance will be negative after this.';
+  const dup = d.treasury.concat(d.expenses).find(r => r.date === p.date && Math.abs((r.outA || r.inA || r.amt) - amount) < 0.005 && (r.desc || '') === (p.desc || '') && p.desc);
+  if (dup) warn += (warn ? '<br>' : '') + 'A row with the same date, amount and description already exists. Check it is not a duplicate.';
+
+  S._pending = entry;
+  modal(mh('Confirm') + `<div class="where" style="font-size:16px"><span>${TN[S.t].toUpperCase()} TREASURY</span><small>${esc(K.label)}</small></div>` + kv([
+    ['Date', dd(p.date)], ['Amount', `<b>${fmt(amount)} EGP</b>`],
+    ['Custody', c ? esc(c.no + ' · ' + c.emp) : ''], ['Employee', esc(p.emp)], ['Category', esc(p.cat)],
+    ['Description', esc(p.desc)], ['Recipient', esc(p.who)], ['Invoice no.', esc(p.inv)], ['Reason', esc(p.reason)], ['Notes', esc(p.notes)],
+    ['Image', S.photo ? 'attached' : '']
+  ]) + `<div class="hint info" style="margin-top:12px">${effect}</div>${warn ? `<div class="hint warn">${warn}</div>` : ''}
+  <div class="btns"><button class="btn sec" onclick="closeModal()">Edit</button><button class="btn" id="cf-go">Save to ${TN[S.t]}</button></div>`);
+  $('#cf-go').onclick = saveNew;
+}
+
+async function saveNew() {
+  const entry = Object.assign({}, S._pending, S.photo ? { photo: S.photo } : {});
+  const t = S.t, clientId = uid();
+  const b = $('#cf-go'); b.disabled = true; b.textContent = 'Saving…';
+  try {
+    const r = await api('add', { t, entry, clientId });
+    closeModal(); toast('Saved · ' + r.ref, 3500);
+    S.newKind = null; S.prefill = null; S.photo = null; go('home'); refresh();
+  } catch (e) {
+    if (e.network) {
+      queue.push({ t, entry, clientId, at: Date.now() }); saveQ();
+      closeModal(); toast('No connection - kept on this phone, will sync automatically', 4000);
+      S.newKind = null; S.prefill = null; S.photo = null; go('home');
+    } else { b.disabled = false; b.textContent = 'Save to ' + TN[t]; toast(e.message, 4500); }
+  }
+}
+
+let syncing = false;
+async function syncQueue() {
+  if (syncing || !queue.length || !S.token) return;
+  syncing = true; let n = 0;
+  try {
+    for (const q of queue.slice()) {
+      if (q.error) continue;
+      try { await api('add', { t: q.t, entry: q.entry, clientId: q.clientId }); queue = queue.filter(x => x !== q); n++; }
+      catch (e) { if (e.network) break; q.error = e.message; }
+      saveQ();
+    }
+  } finally { syncing = false; }
+  if (n) { toast(n + ' offline entr' + (n > 1 ? 'ies' : 'y') + ' synced'); refresh(); }
+  else if (S.view === 'home') render();
+}
+
+/* ============ CUSTODY ============ */
+function vCustody(el, d) {
+  const q = S.cq.trim().toLowerCase();
+  let body = '';
+  if (S.custTab === 'emp') {
+    const m = {};
+    d.custody.filter(c => c.no).forEach(c => { const e = m[c.emp] || (m[c.emp] = { n: 0, amt: 0, inv: 0, ret: 0, rem: 0, open: 0 }); e.n++; e.amt += c.amt; e.inv += c.inv; e.ret += c.ret; e.rem += c.rem; if (c.status !== 'Settled') e.open++; });
+    const rows = Object.entries(m).filter(([k]) => !q || k.toLowerCase().includes(q)).sort((a, b) => b[1].rem - a[1].rem);
+    body = rows.map(([k, e]) => `<div class="row" onclick="S.rep.emp='${esc(k).replace(/'/g, '&#39;')}';go('reports')"><div class="rl"><div class="rt" dir="auto">${esc(k)}</div><div class="rs">${e.n} custodies · ${e.open} open · issued ${fmt(e.amt)} · invoices ${fmt(e.inv)}</div></div><div class="amt">${fmt(e.rem)}</div></div>`).join('');
+  } else {
+    let list = d.custody.filter(c => c.no && (S.custTab === 'all' || c.status !== 'Settled'));
+    if (q) list = list.filter(c => (c.no + ' ' + c.emp + ' ' + c.notes).toLowerCase().includes(q));
+    list.sort((a, b) => b.no.localeCompare(a.no));
+    body = list.map(cRow).join('');
+  }
+  const tot = d.custody.reduce((a, c) => a + c.rem, 0);
+  el.innerHTML = `<div class="seg">${[['open', 'Open'], ['all', 'All'], ['emp', 'By employee']].map(([k, l]) => `<button class="${S.custTab === k ? 'on' : ''}" onclick="S.custTab='${k}';render()">${l}</button>`).join('')}</div>
+  <div class="filters"><input class="full" id="cq" placeholder="Search employee or custody no." value="${esc(S.cq)}" dir="auto"></div>
+  <div class="sumline"><span class="mut">Remaining with employees</span><b>${fmt(tot)} EGP</b>${owner() ? `<button class="btn sm" onclick="startNew('custodyIssue')">+ Issue custody</button>` : ''}</div>
+  <div class="card" style="padding-bottom:0"><div class="list" style="margin-top:-14px">${body || '<div class="empty">Nothing here</div>'}</div><div style="height:14px"></div></div>`;
+  let tm; $('#cq').oninput = e => { clearTimeout(tm); tm = setTimeout(() => { S.cq = e.target.value; render(); const i = $('#cq'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+}
+function openC(no) {
+  const d = D(), c = custody(no); if (!c) return toast('Custody ' + no + ' not found');
+  const items = d.treasury.filter(r => r.cno === no).map(r => ({ date: r.date, k: 'T', r }))
+    .concat(d.expenses.filter(r => r.cno === no).map(r => ({ date: r.date, k: 'E', r })))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  modal(mh(esc(no) + ' · <span dir="auto">' + esc(c.emp) + '</span>') + `<div class="where"><span>${TN[S.t]} · Custody</span><small>${esc(c.status)}</small></div>` + kv([
+    ['Issue date', dd(c.date)], ['Issued', fmt(c.amt)], ['Opening (before start)', c.opening ? fmt(c.opening) : ''], ['Invoices', fmt(c.inv)], ['Returned', fmt(c.ret)], ['Remaining', `<b>${money(c.rem)}</b>`], ['Notes', esc(c.notes)]
+  ]) + `<h3>Movements</h3><div class="card" style="padding:0 14px;margin:0"><div class="list" style="margin:0 -14px">${items.map(x => x.k === 'T' ? tRow(x.r) : eRow(x.r)).join('') || '<div class="empty">No movements</div>'}</div></div>`
+    + (owner() ? `<div class="btns"><button class="btn" onclick="closeModal();startNew('custodyInvoice',{cno:'${esc(no)}'})">+ Invoice</button><button class="btn" onclick="closeModal();startNew('custodyReturn',{cno:'${esc(no)}'})">Cash return</button></div><button class="btn sec" onclick="editC('${esc(no)}')">Edit custody details</button>` : ''));
+}
+
+/* ============ REPORTS ============ */
+function vReports(el, d) {
+  const R = S.rep;
+  const inP = r => r.date >= R.from && r.date <= R.to;
+  const open = balAt(d, R.from);
+  const tr = d.treasury.filter(inP), ex = d.expenses.filter(inP);
+  const byType = (dir) => { const m = {}; tr.forEach(r => { const v = dir === 'in' ? r.inA : r.outA; if (v) m[r.type] = (m[r.type] || 0) + v; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const ins = byType('in'), outs = byType('out');
+  const tin = ins.reduce((a, x) => a + x[1], 0), tout = outs.reduce((a, x) => a + x[1], 0);
+  const cats = {}; ex.forEach(r => cats[r.cat] = (cats[r.cat] || 0) + r.amt);
+  const ce = Object.entries(cats).sort((a, b) => b[1] - a[1]); const tex = ce.reduce((a, x) => a + x[1], 0);
+  const cashEx = ex.filter(r => !r.cno).reduce((a, r) => a + r.amt, 0);
+  const emps = [...new Set(d.custody.filter(c => c.no).map(c => c.emp))].sort();
+  const emp = R.emp && emps.includes(R.emp) ? R.emp : '';
+  let empHtml = '';
+  if (emp) {
+    const cs = d.custody.filter(c => c.emp === emp && c.no);
+    const s = k => cs.reduce((a, c) => a + c[k], 0);
+    empHtml = `<table class="rep"><tr><td>Custodies</td><td>${cs.length}</td></tr><tr><td>Total issued</td><td>${fmt(s('amt'))}</td></tr><tr><td>Invoices</td><td>${fmt(s('inv'))}</td></tr><tr><td>Returned</td><td>${fmt(s('ret'))}</td></tr><tr class="tot"><td>Remaining with ${esc(emp)}</td><td>${money(s('rem'))}</td></tr></table>
+    <div class="list" style="margin-top:10px">${cs.sort((a, b) => b.no.localeCompare(a.no)).map(cRow).join('')}</div>`;
+  }
+  el.innerHTML = `<div class="card"><h2>Treasury report</h2>
+    <div class="two"><div><label>From</label><input type="date" id="r-from" value="${R.from}"></div><div><label>To</label><input type="date" id="r-to" value="${R.to}"></div></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+      <button class="btn sec sm" onclick="repRange('today')">Today</button><button class="btn sec sm" onclick="repRange('month')">This month</button><button class="btn sec sm" onclick="repRange('last')">Last month</button><button class="btn sec sm" onclick="repRange('all')">All</button></div>
+    <table class="rep" style="margin-top:12px"><tr><td>Opening balance</td><td>${money(open)}</td></tr>
+      ${ins.map(([k, v]) => `<tr><td>+ ${esc(k)}</td><td class="amt in">${fmt(v)}</td></tr>`).join('')}
+      ${outs.map(([k, v]) => `<tr><td>− ${esc(k)}</td><td class="amt out">${fmt(v)}</td></tr>`).join('')}
+      <tr class="tot"><td>Closing balance</td><td>${money(open + tin - tout)}</td></tr></table>
+    <h3>Expenses by category</h3>
+    <table class="rep">${ce.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${fmt(v)}</td></tr>`).join('') || '<tr><td class="mut">No expenses</td><td></td></tr>'}
+      <tr class="tot"><td>Total expenses <span class="mut" style="font-weight:400">(cash ${fmt(cashEx)} · custody ${fmt(tex - cashEx)})</span></td><td>${fmt(tex)}</td></tr></table>
+    <button class="btn sec" onclick="exportRep()">Export report to Excel</button></div>
+  <div class="card"><h2>Employee statement</h2><select id="r-emp"><option value="">Choose employee…</option>${emps.map(e => `<option ${e === emp ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
+    <div style="margin-top:10px">${empHtml}</div>${emp ? '<button class="btn sec" onclick="exportEmp()">Export statement to Excel</button>' : ''}</div>`;
+  $('#r-from').onchange = e => { R.from = e.target.value; render(); };
+  $('#r-to').onchange = e => { R.to = e.target.value; render(); };
+  $('#r-emp').onchange = e => { R.emp = e.target.value; render(); };
+  S._rep = { open, ins, outs, tin, tout, ce, tex, tr, ex };
+}
+function repRange(k) {
+  const n = new Date(), R = S.rep;
+  if (k === 'today') R.from = R.to = today();
+  if (k === 'month') { R.from = monthStart(); R.to = today(); }
+  if (k === 'last') { const a = new Date(n.getFullYear(), n.getMonth() - 1, 1), b = new Date(n.getFullYear(), n.getMonth(), 0); R.from = iso(a); R.to = iso(b); }
+  if (k === 'all') { const ds = D().treasury.map(r => r.date).filter(Boolean).sort(); R.from = ds[0] || today(); R.to = today(); }
+  render();
+}
+function exportRep() {
+  const r = S._rep, R = S.rep;
+  const sum = [{ Item: 'Treasury', Value: TN[S.t] }, { Item: 'From', Value: dd(R.from) }, { Item: 'To', Value: dd(R.to) }, { Item: 'Opening balance', Value: r.open }]
+    .concat(r.ins.map(([k, v]) => ({ Item: '+ ' + k, Value: v }))).concat(r.outs.map(([k, v]) => ({ Item: '- ' + k, Value: v })))
+    .concat([{ Item: 'Closing balance', Value: r.open + r.tin - r.tout }, { Item: '', Value: '' }])
+    .concat(r.ce.map(([k, v]) => ({ Item: 'Expense: ' + k, Value: v }))).concat([{ Item: 'Total expenses', Value: r.tex }]);
+  exportX(`${TN[S.t]} report ${R.from} to ${R.to}`, [['Summary', sum],
+    ['Treasury movements', r.tr.map(x => ({ Date: dd(x.date), 'No.': x.no, Type: x.type, Description: x.desc, Recipient: x.who, In: x.inA || '', Out: x.outA || '', 'Balance After': x.bal, 'Custody No.': x.cno, Notes: x.notes }))],
+    ['Expenses', r.ex.map(x => ({ Date: dd(x.date), Category: x.cat, Description: x.desc, Recipient: x.who, Amount: x.amt, 'Invoice No.': x.inv, 'Custody No.': x.cno, Notes: x.notes }))]]);
+}
+function exportEmp() {
+  const d = D(), emp = S.rep.emp, cs = d.custody.filter(c => c.emp === emp && c.no), nos = new Set(cs.map(c => c.no));
+  exportX(`${TN[S.t]} statement - ${emp} ${today()}`, [
+    ['Custodies', cs.map(c => ({ 'Custody No.': c.no, 'Issue Date': dd(c.date), Issued: c.amt, Invoices: c.inv, Returned: c.ret, Remaining: c.rem, Status: c.status, Notes: c.notes }))],
+    ['Invoices', d.expenses.filter(r => nos.has(r.cno)).map(r => ({ Date: dd(r.date), 'Custody No.': r.cno, Category: r.cat, Description: r.desc, Amount: r.amt, 'Invoice No.': r.inv, Image: r.img }))],
+    ['Treasury movements', d.treasury.filter(r => nos.has(r.cno)).map(r => ({ Date: dd(r.date), 'No.': r.no, Type: r.type, Description: r.desc, In: r.inA || '', Out: r.outA || '', 'Custody No.': r.cno }))]]);
+}
+function loadXLSX() {
+  return new Promise((res, rej) => {
+    if (window.XLSX) return res();
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = res; s.onerror = () => rej(new Error('Could not load the Excel library (needs internet)'));
+    document.head.appendChild(s);
+  });
+}
+async function exportX(name, sheets) {
+  try {
+    await loadXLSX();
+    const wb = XLSX.utils.book_new();
+    sheets.forEach(([sn, rows]) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows.length ? rows : [{ '': 'No rows' }]), sn.slice(0, 31)));
+    XLSX.writeFile(wb, name.replace(/[\\/:*?"<>|]/g, '-') + '.xlsx');
+  } catch (e) { toast(e.message, 4000); }
+}
+
+/* ============ SETTINGS ============ */
+function openSettings() {
+  const qs = queue.map((q, i) => `<div class="row" style="cursor:default"><div class="rl"><div class="rt">${esc(TN[q.t])} · ${esc(kindOf(q.entry.kind).label)} · ${fmt(q.entry.amount)}</div>
+    <div class="rs">${dd(q.entry.date)} · ${esc(q.entry.desc || '')}${q.error ? ' · <span class="neg">' + esc(q.error) + '</span>' : ''}</div></div>
+    ${q.error ? `<button class="btn sec sm" onclick="retryQ(${i})">Retry</button>` : ''}<button class="btn sec sm" onclick="dropQ(${i})">Discard</button></div>`).join('');
+  modal(mh('Settings') + kv([['Signed in as', owner() ? 'Owner (full access)' : 'Viewer (view only)'], ['Server', DEMO ? 'Demo data' : 'Google Apps Script']])
+    + (queue.length ? `<h3>Waiting to sync (${queue.length})</h3><div class="card" style="padding:0 14px"><div class="list" style="margin:0 -14px">${qs}</div></div><button class="btn sec" onclick="syncQueue();closeModal()">Sync now</button>` : '')
+    + (owner() ? `<button class="btn sec" onclick="openPin()">Change my PIN</button><button class="btn sec" onclick="openViewer()">Viewer PIN (view-only access)</button>` : '')
+    + (!DEMO && !API_URL ? `<button class="btn sec" onclick="if(confirm('Change the server URL? You will need to sign in again.')){LS.del('tr_api');S.api='';signOut();showSetup();}">Change server URL</button>` : '')
+    + `<button class="btn danger" onclick="signOut()">Sign out</button>`);
+}
+function retryQ(i) { delete queue[i].error; saveQ(); closeModal(); syncQueue(); }
+function dropQ(i) { if (!confirm('Discard this offline entry? It was never saved to the sheet.')) return; queue.splice(i, 1); saveQ(); openSettings(); render(); }
+function openPin(first) {
+  modal(mh('Change my PIN') + (first ? '<div class="hint warn">You are using the default PIN 1234. Change it now.</div>' : '')
+    + `<label>Current PIN</label><input id="p-old" type="password" inputmode="numeric" autocomplete="off"${first ? ' value="1234"' : ''}>
+    <label>New PIN <span class="mut" style="font-weight:400">(4-8 digits)</span></label><input id="p-new" type="password" inputmode="numeric" autocomplete="off">
+    <label>Repeat new PIN</label><input id="p-new2" type="password" inputmode="numeric" autocomplete="off"><button class="btn" id="p-go">Change PIN</button>`);
+  $('#p-go').onclick = async () => {
+    const o = val('p-old'), n = val('p-new'), n2 = val('p-new2');
+    if (!/^\d{4,8}$/.test(n)) return toast('New PIN must be 4-8 digits');
+    if (n !== n2) return toast('The new PINs do not match');
+    try { const r = await api('changePin', { oldPin: o, newPin: n }); S.token = r.token; LS.set(DEMO ? 'trd_token' : 'tr_token', r.token); closeModal(); toast('PIN changed'); }
+    catch (e) { toast(e.message, 4000); }
+  };
+}
+function openViewer() {
+  modal(mh('Viewer PIN') + `<div class="hint info">Someone with this PIN can see balances, logs, custodies and reports, but cannot add or change anything.</div>
+    <label>Viewer PIN (4-8 digits)</label><input id="v-pin" type="password" inputmode="numeric" autocomplete="off">
+    <div class="btns"><button class="btn sec" id="v-off">Turn off viewer access</button><button class="btn" id="v-go">Save</button></div>`);
+  $('#v-go').onclick = async () => { const p = val('v-pin'); if (!/^\d{4,8}$/.test(p)) return toast('4-8 digits'); try { await api('setViewerPin', { pin: p }); closeModal(); toast('Viewer PIN saved'); } catch (e) { toast(e.message, 4000); } };
+  $('#v-off').onclick = async () => { try { await api('setViewerPin', { pin: '' }); closeModal(); toast('Viewer access turned off'); } catch (e) { toast(e.message, 4000); } };
+}
+
+/* ============ DEMO BACKEND (only with ?demo) ============ */
+let DB;
+function demoSeed() {
+  let s = 7; const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const day = n => iso(new Date(Date.now() - n * 864e5));
+  const mk = (opening, emps, cats, types) => ({ opening, emps, cats, types, T: [], E: [], C: [], A: [] });
+  DB = {
+    flake: mk(39165, ['عبد الرحمن امام', 'اسلام سيد', 'ياسر حلمى', 'وليد'], ['Fuel', 'Road Tolls', 'Car Maintenance', 'Purchases', 'Supplies', 'Transport', 'Meals', 'Other'], ['Cash Deposit', 'Cash Expense', 'Custody Issued', 'Custody Return', 'Other Income', 'Correction Entry', 'Transfer Out']),
+    factory: mk(0, ['مهندس محمد', 'أحمد خالد', 'أحمد سعيد', 'كمال سعيد'], ['Fuel', 'Car Maintenance', 'Purchases', 'Supplies', 'Maintenance', 'Transport', 'Other', 'Employee Advances'], ['Cash Deposit', 'Cash Expense', 'Custody Issued', 'Custody Return', 'Other Income', 'Correction Entry'])
+  };
+  const descs = ['شراء مسمار وزوايا', 'فاتورة خشب', 'بنزين العربية', 'صيانة موتور', 'انتقالات', 'غداء العمال', 'شراء غراء'];
+  for (const t of ['flake', 'factory']) {
+    const b = DB[t];
+    for (let i = 60; i >= 0; i -= 3) {
+      if (i % 12 === 0) b.T.push({ date: day(i), type: 'Cash Deposit', desc: 'وارد تحويل', who: '', inA: 20000 + Math.round(rnd() * 30) * 1000, outA: 0, cno: '', notes: '' });
+      const amt = Math.round(rnd() * 4000) + 100, cat = b.cats[Math.floor(rnd() * b.cats.length)], desc = descs[Math.floor(rnd() * descs.length)];
+      b.T.push({ date: day(i), type: 'Cash Expense', desc, who: '', inA: 0, outA: amt, cno: '', notes: '' });
+      b.E.push({ date: day(i), cat, desc, who: '', amt, inv: '', cno: '', notes: 'Ref ' + 'T-' + String(b.T.length).padStart(4, '0'), img: '' });
+      if (i % 15 === 0) {
+        const no = 'C-' + String(b.C.length + 1).padStart(4, '0'), emp = b.emps[b.C.length % b.emps.length], ca = 5000 + Math.round(rnd() * 10) * 1000;
+        b.C.push({ no, emp, date: day(i), notes: '', opening: 0 });
+        b.T.push({ date: day(i), type: 'Custody Issued', desc: 'عهدة ' + emp, who: emp, inA: 0, outA: ca, cno: no, notes: '' });
+        const spent = Math.round(ca * (0.5 + rnd() * 0.4));
+        b.E.push({ date: day(Math.max(0, i - 2)), cat: 'Purchases', desc: 'فواتير عهدة', who: emp, amt: spent, inv: '', cno: no, notes: '', img: '' });
+        if (i > 20) b.T.push({ date: day(i - 3), type: 'Custody Return', desc: 'رد باقي العهدة', who: emp, inA: ca - spent, outA: 0, cno: no, notes: '' });
+      }
+    }
+  }
+}
+function demoLoad(t) {
+  const b = DB[t]; let bal = b.opening;
+  const treasury = b.T.map((r, i) => { bal += r.inA - r.outA; return Object.assign({ r: i + 2, no: 'T-' + String(i + 1).padStart(4, '0'), bal }, r); });
+  const custody = b.C.map((c, i) => {
+    const amt = b.T.filter(r => r.cno === c.no && r.type === 'Custody Issued').reduce((a, r) => a + r.outA, 0) + (c.opening || 0);
+    const inv = b.E.filter(r => r.cno === c.no).reduce((a, r) => a + r.amt, 0);
+    const ret = b.T.filter(r => r.cno === c.no && r.type === 'Custody Return').reduce((a, r) => a + r.inA, 0);
+    const rem = amt - inv - ret;
+    const status = amt === 0 ? 'Not Issued' : rem < 0 ? 'Difference - Review' : Math.abs(rem) < 0.005 ? 'Settled' : inv + ret > 0 ? 'Partially Settled' : 'Open';
+    return Object.assign({ r: i + 2, amt, inv, ret, rem, status }, c);
+  });
+  return JSON.parse(JSON.stringify({ t, name: TN[t], settings: { opening: b.opening, types: b.types, cats: b.cats, emps: b.emps }, dash: { 'Overall Reconciliation Status': 'Matched' }, treasury, expenses: b.E.map((r, i) => Object.assign({ r: i + 2 }, r)), custody }));
+}
+async function demoApi(q) {
+  await new Promise(r => setTimeout(r, 250));
+  if (!DB) demoSeed();
+  const fail = m => { throw new Error(m); };
+  if (q.action === 'login') { if (q.pin === '1234') return { token: 'demo-owner', role: 'owner', defaultPin: false }; if (q.pin === '0000') return { token: 'demo-viewer', role: 'viewer' }; fail('Wrong PIN'); }
+  const role = q.token === 'demo-owner' ? 'owner' : q.token === 'demo-viewer' ? 'viewer' : fail('Please sign in again.');
+  if (q.action === 'load') return demoLoad(q.t);
+  if (q.action === 'image') return { data: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260"><rect width="400" height="260" fill="#eee"/><text x="200" y="135" text-anchor="middle" font-family="sans-serif" font-size="20" fill="#666">Invoice image (demo)</text></svg>') };
+  if (role !== 'owner') fail('View-only access: this action needs the owner PIN.');
+  const b = DB[q.t];
+  if (q.action === 'addEmployee') { b.emps.push(q.name); return {}; }
+  if (q.action === 'add') {
+    const e = q.entry, tno = () => 'T-' + String(b.T.length).padStart(4, '0');
+    const img = e.photo ? 'https://drive.google.com/file/d/demo' + Date.now() + 'xxxxxxxxxxxxxxxxxx/view' : '';
+    const types = { deposit: 'Cash Deposit', income: 'Other Income', expense: 'Cash Expense', custodyIssue: 'Custody Issued', custodyReturn: 'Custody Return', transferOut: 'Transfer Out', correction: 'Correction Entry' };
+    if (e.kind === 'custodyIssue') { const no = 'C-' + String(b.C.length + 1).padStart(4, '0'); b.C.push({ no, emp: e.emp, date: e.date, notes: e.notes || e.desc || '' }); b.T.push({ date: e.date, type: 'Custody Issued', desc: e.desc || 'Custody ' + no, who: e.emp, inA: 0, outA: e.amount, cno: no, notes: e.notes || '' }); return { ref: tno() + ' / ' + no }; }
+    if (e.kind === 'custodyInvoice') { const c = b.C.find(x => x.no === e.cno); b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || c.emp, amt: e.amount, inv: e.inv || '', cno: e.cno, notes: e.notes || '', img }); return { ref: 'Expense row ' + (b.E.length + 1) }; }
+    const dir = e.kind === 'correction' ? e.dir : ['deposit', 'income', 'custodyReturn'].includes(e.kind) ? 'in' : 'out';
+    b.T.push({ date: e.date, type: types[e.kind], desc: e.desc || e.reason || '', who: e.who || (e.cno ? (b.C.find(x => x.no === e.cno) || {}).emp : '') || '', inA: dir === 'in' ? e.amount : 0, outA: dir === 'out' ? e.amount : 0, cno: e.cno || '', notes: e.notes || '' });
+    if (e.kind === 'expense') b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || '', amt: e.amount, inv: e.inv || '', cno: '', notes: (e.notes ? e.notes + ' | ' : '') + 'Ref ' + tno(), img });
+    return { ref: tno() };
+  }
+  if (q.action === 'edit') {
+    const c = q.changes, i = q.row - 2;
+    if (q.sheet === 'T') { const r = b.T[i]; if (c.date) r.date = c.date; if (c.desc !== undefined) r.desc = c.desc; if (c.who !== undefined) r.who = c.who; if (c.notes !== undefined) r.notes = c.notes; if (c.amount !== undefined) { if (r.inA) r.inA = c.amount; else r.outA = c.amount; } }
+    if (q.sheet === 'E') { const r = b.E[i]; ['date', 'cat', 'desc', 'who', 'inv', 'notes'].forEach(k => { if (c[k] !== undefined) r[k] = c[k]; }); if (c.amount !== undefined) r.amt = c.amount; if (c.photo) r.img = 'https://drive.google.com/file/d/demo' + Date.now() + 'xxxxxxxxxxxxxxxxxx/view'; }
+    if (q.sheet === 'C') { const r = b.C[i]; if (c.emp) r.emp = c.emp; if (c.date) r.date = c.date; if (c.notes !== undefined) r.notes = c.notes; }
+    return { done: true };
+  }
+  if (q.action === 'changePin') return { token: 'demo-owner', role: 'owner' };
+  if (q.action === 'setViewerPin') return {};
+  fail('Unknown action');
+}
+
+boot();
+</script>
+</body>
+</html>
