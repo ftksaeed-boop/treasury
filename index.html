@@ -665,8 +665,17 @@ const carTag = c => ('السيارة ' + c.color + ' ' + c.plate).replace(/\s+/g
 function carDesc(p) {
   const c = cars()[p.car]; if (!c) return '';
   const ex = (p.extra || '').trim(), it = p.item === 'أخرى' ? (ex || 'مصروف') : p.item;
-  const base = p.mode === 'custodyIssue' ? 'عهدة ' + it : p.mode === 'custodyReturn' ? 'رد باقي العهدة - ' + it : it;
+  const base = p.mode === 'custodyReturn' ? 'رد باقي العهدة - ' + it : it;
   return base + ' - ' + carTag(c) + (ex && p.item !== 'أخرى' ? ' - ' + ex : '');
+}
+function pickCar(i) { keepForm(); S.prefill.car = S.prefill.car === i ? null : i; render(); }
+const driverCar = name => { const n = norm(name); return n ? cars().findIndex((c, i) => norm(c.driver) === n || norm(lastDriver(i)) === n) : -1; };
+function carRow(p) {
+  const cs = cars(); if (!cs.length) return '';
+  const ci = p.car != null && cs[p.car] ? +p.car : -1;
+  return `<label>Car <span class="mut" style="font-weight:400">(for fuel, tolls, maintenance…)</span></label><div class="chips">
+    <button type="button" class="${ci < 0 ? 'on' : ''}" onclick="pickCar(null)"><b>No car</b><span>&nbsp;</span></button>
+    ${cs.map((c, i) => `<button type="button" class="${i === ci ? 'on' : ''}" onclick="pickCar(${i})"><b dir="auto">${esc(c.color)}</b><span dir="auto">${esc(c.plate)}</span></button>`).join('')}</div>`;
 }
 function carPick(k, v) {
   keepForm(); S.prefill[k] = v;
@@ -697,10 +706,10 @@ function vNew(el, d) {
   switch (S.newKind) {
     case 'deposit': case 'income': f += desc() + who('Received from') + notes; break;
     case 'transferOut': f += desc() + who('Transferred to') + notes; break;
-    case 'expense': f += cat + desc() + `<div class="two"><div>${who('Paid to')}</div><div>${inv}</div></div>` + photoField() + notes; break;
-    case 'custodyIssue': f += `<label>Employee</label><div style="display:flex;gap:8px"><select id="f-emp"><option value="">Choose…</option>${empOpts(p.emp)}</select><button type="button" class="btn sec sm" onclick="addEmp()">+ New</button></div>` + desc('Purpose / description') + notes
+    case 'expense': f = carRow(p) + f + cat + desc() + `<div class="two"><div>${who('Paid to')}</div><div>${inv}</div></div>` + photoField() + notes; break;
+    case 'custodyIssue': f = carRow(p) + f + `<label>Employee</label><div style="display:flex;gap:8px"><select id="f-emp"><option value="">Choose…</option>${empOpts(p.emp)}</select><button type="button" class="btn sec sm" onclick="addEmp()">+ New</button></div>` + desc('Purpose / description') + notes
       + `<div class="hint info">A new custody number is created automatically.</div>`; break;
-    case 'custodyInvoice': f += `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + cat + desc() + inv + photoField() + notes
+    case 'custodyInvoice': f = carRow(p) + f + `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + cat + desc() + inv + photoField() + notes
       + `<div class="hint info">Recorded in the Expense Log only. The treasury balance does not change.</div>`; break;
     case 'custodyReturn': f += `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + desc() + notes; break;
     case 'correction': f += `<label>Direction</label><div class="seg" style="margin:0"><button type="button" id="dir-in" class="${p.dir === 'in' ? 'on' : ''}" onclick="setDir('in')">Add to treasury (+)</button><button type="button" id="dir-out" class="${p.dir !== 'in' ? 'on' : ''}" onclick="setDir('out')">Take from treasury (−)</button></div>
@@ -741,6 +750,12 @@ function vNew(el, d) {
       const c = custody(cs.value); const h = $('#c-hint');
       if (!c) { h.innerHTML = ''; return; }
       h.innerHTML = `<div class="hint info"><span dir="auto">${esc(c.emp)}</span> · issued ${fmt(c.amt)} · remaining <b>${fmt(c.rem)}</b></div>`;
+      if (S.newKind === 'custodyInvoice' && S.prefill.carAuto !== c.no) {
+        S.prefill.carAuto = c.no;
+        const tr = D().treasury.find(r => r.cno === c.no && r.type === 'Custody Issued');
+        let i = carOf(c.notes); if (i < 0 && tr) i = carOf(tr.desc);
+        if (i >= 0 && S.prefill.car !== i) { keepForm(); S.prefill.car = i; render(); return; }
+      }
       if ((S.newKind === 'custodyReturn' || (S.newKind === 'car' && S.prefill.mode === 'custodyReturn')) && !$('#f-amount').value) $('#f-amount').value = c.rem > 0 ? c.rem : '';
     };
     cs.onchange = upd; upd();
@@ -791,6 +806,16 @@ function reviewNew() {
     if (kind === 'custodyIssue') p.emp = p.who.trim();
     if (kind === 'custodyIssue' || kind === 'custodyReturn') p.cat = '';
   }
+  else if (['expense', 'custodyIssue', 'custodyInvoice'].includes(kind) && p.car != null && cars()[p.car]) {
+    const c = cars()[p.car], d0 = (p.desc || '').trim();
+    if (!norm(d0).includes(norm(c.plate))) p.desc = d0 ? d0 + ' - ' + carTag(c) : carTag(c);
+  }
+  let carWarn = '';
+  if (S.newKind !== 'car' && p.car == null && cars().length && ['custodyIssue', 'custodyInvoice', 'expense'].includes(kind)) {
+    const who = kind === 'custodyIssue' ? p.emp : kind === 'custodyInvoice' ? (custody(p.cno) || {}).emp : p.who;
+    const i = driverCar(who);
+    if (i >= 0 && carOf(p.desc) < 0) carWarn = `<span dir="auto">${esc(who)}</span> drives <span dir="auto">${esc(carTag(cars()[i]))}</span> but no car was chosen. If this is for the car, go back (Edit) and choose it.`;
+  }
   const K = kindOf(kind);
   const amount = Math.round(Number(p.amount) * 100) / 100;
   if (!p.date) return bad('Choose the date');
@@ -816,6 +841,7 @@ function reviewNew() {
   if (dir === 'out' && T.bal - amount < 0) warn = 'The treasury balance will be negative after this.';
   const dup = d.treasury.concat(d.expenses).find(r => r.date === p.date && Math.abs((r.outA || r.inA || r.amt) - amount) < 0.005 && (r.desc || '') === (p.desc || '') && p.desc);
   if (dup) warn += (warn ? '<br>' : '') + 'A row with the same date, amount and description already exists. Check it is not a duplicate.';
+  if (carWarn) warn += (warn ? '<br>' : '') + carWarn;
 
   S._pending = entry;
   modal(mh('Confirm') + `<div class="where" style="font-size:16px"><span>${TN[S.t].toUpperCase()} TREASURY</span><small>${S.newKind === 'car' ? 'Car expense · ' : ''}${esc(K.label)}</small></div>` + kv([
