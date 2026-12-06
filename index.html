@@ -430,7 +430,7 @@ function tRow(r) {
 }
 function eRow(r) {
   return `<div class="row" onclick="openE(${r.r})"><div class="rl"><div class="rt" dir="auto">${r.img ? '📎 ' : ''}${esc(r.desc || r.cat)}</div>
-  <div class="rs">${dd(r.date)} · ${esc(r.cat)}${r.cno ? ' · ' + esc(r.cno) : ' · cash'}${r.who ? ' · <span dir="auto">' + esc(r.who) + '</span>' : ''}</div></div>
+  <div class="rs">${dd(r.date)} · ${esc(r.cat)}${r.cno ? ' · ' + esc(r.cno) : ' · cash'}${r.po ? ' · ' + esc(r.po) : ''}${r.who ? ' · <span dir="auto">' + esc(r.who) + '</span>' : ''}</div></div>
   <div class="amt">${fmt(r.amt)}</div></div>`;
 }
 function cRow(c) {
@@ -508,7 +508,7 @@ function exportLogs() {
   const rows = S._logRows || [], isT = S.logTab === 'T';
   const data = rows.slice().reverse().map(r => isT
     ? { 'Date': dd(r.date), 'Movement No.': r.no, 'Type': r.type, 'Description': r.desc, 'Recipient': r.who, 'In': r.inA || '', 'Out': r.outA || '', 'Balance After': r.bal, 'Custody No.': r.cno, 'Notes': r.notes }
-    : { 'Date': dd(r.date), 'Category': r.cat, 'Description': r.desc, 'Recipient': r.who, 'Amount': r.amt, 'Invoice No.': r.inv, 'Custody No.': r.cno, 'Notes': r.notes, 'Image': r.img });
+    : { 'Date': dd(r.date), 'Category': r.cat, 'Description': r.desc, 'Recipient': r.who, 'Amount': r.amt, 'Invoice No.': r.inv, 'Custody No.': r.cno, 'PO No.': r.po || '', 'Notes': r.notes, 'Image': r.img });
   exportX(`${TN[S.t]} ${isT ? 'Treasury' : 'Expense'} log ${today()}`, [[isT ? 'Treasury Log' : 'Expense Log', data]]);
 }
 
@@ -531,7 +531,8 @@ function openE(row) {
   const r = D().expenses.find(x => x.r === row); if (!r) return;
   modal(mh('Expense · ' + esc(r.cat)) + `<div class="where"><span>${TN[S.t]} · Expense Log</span><small>row ${r.r}</small></div>` + kv([
     ['Date', dd(r.date)], ['Category', esc(r.cat)], ['Description', esc(r.desc)], ['Recipient', esc(r.who)],
-    ['Amount', `<b>${fmt(r.amt)}</b>`], ['Invoice no.', esc(r.inv)], ['Paid by', r.cno ? `Custody <a href="#" onclick="openC('${esc(r.cno)}');return false">${esc(r.cno)}</a>` : 'Cash from treasury'], ['Notes', esc(r.notes)]
+    ['Amount', `<b>${fmt(r.amt)}</b>`], ['Invoice no.', esc(r.inv)], ['Paid by', r.cno ? `Custody <a href="#" onclick="openC('${esc(r.cno)}');return false">${esc(r.cno)}</a>` : 'Cash from treasury'],
+    ['PO no.', r.po ? `<a href="#" onclick="openPO('${esc(r.po)}');return false">${esc(r.po)}</a>` : ''], ['Notes', esc(r.notes)]
   ]) + (r.img ? `<div id="imgbox" style="margin-top:12px"><button class="btn sec" onclick="showImg('${esc(r.img)}')">View invoice image</button></div>` : '')
     + (owner() ? `<button class="btn sec" onclick="editE(${r.r})">${r.img ? 'Edit' : 'Edit / add image'}</button>` : ''));
 }
@@ -541,6 +542,38 @@ async function showImg(url) {
   catch (e) { b.innerHTML = `<div class="hint warn">${esc(e.message)}</div><a class="btn sec" href="${esc(url)}" target="_blank" rel="noopener">Open in Google Drive</a>`; }
 }
 
+const PO_CAT = 'Purchases';
+const poOn = () => !!(D() && D().poCol);
+const poList = () => (D() && D().pos) || [];
+function poOpts(sel) {
+  const l = poList().slice(); if (sel && !l.some(x => x.id === sel)) l.unshift({ id: sel, sup: '', status: '' });
+  return l.map(x => `<option value="${esc(x.id)}" ${x.id === sel ? 'selected' : ''}>${esc(x.id)}${x.sup ? ' · ' + esc(x.sup) : ''}${x.status ? ' · ' + esc(x.status) : ''}</option>`).join('');
+}
+function poField(id, sel, cat) {
+  if (!poOn()) return '';
+  return `<div id="${id}-wrap" style="${cat === PO_CAT || sel ? '' : 'display:none'}"><label>PO no. <span class="mut" style="font-weight:400">(optional - links this payment to a purchase order)</span></label><select id="${id}"><option value="">No PO</option>${poOpts(sel)}</select></div>`;
+}
+function bindPoToggle(catId, poId) {
+  const c = $('#' + catId), w = $('#' + poId + '-wrap'); if (!c || !w) return;
+  c.addEventListener('change', () => { const on = c.value === PO_CAT; w.style.display = on ? '' : 'none'; if (!on) $('#' + poId).value = ''; });
+}
+function poPaid(id) { return D().expenses.filter(r => r.po === id); }
+function openPO(id) {
+  const po = poList().find(x => x.id === id) || { id, sup: '', status: '', date: '', items: 0 };
+  const rows = poPaid(id).sort((a, b) => a.date.localeCompare(b.date)), tot = rows.reduce((a, r) => a + r.amt, 0);
+  modal(mh(esc(id)) + `<div class="where"><span>Purchase order (from inventory)</span><small>${esc(po.status)}</small></div>` + kv([
+    ['Supplier', esc(po.sup)], ['Order date', dd(po.date)], ['Items', po.items ? String(po.items) : ''], ['Status in inventory', esc(po.status)],
+    ['Paid from treasury', `<b>${fmt(tot)}</b>`], ['Payments', String(rows.length)]
+  ]) + `<h3>Payments</h3><div class="card" style="padding:0 14px;margin:0"><div class="list" style="margin:0 -14px">${rows.map(eRow).join('') || '<div class="empty">Not paid yet</div>'}</div></div>`);
+}
+function poReport(d) {
+  if (!d.poCol) return '';
+  const paid = {}; d.expenses.forEach(r => { if (r.po) { const o = paid[r.po] || (paid[r.po] = { amt: 0, n: 0 }); o.amt += r.amt; o.n++; } });
+  const l = (d.pos || []).slice(); Object.keys(paid).forEach(k => { if (!l.some(x => x.id === k)) l.push({ id: k, sup: '', status: 'not in inventory', date: '' }); });
+  const unpaid = l.filter(x => !paid[x.id] && x.status !== 'Cancelled').length;
+  return `<div class="card"><h2>Purchase orders · paid?</h2><div class="mut" style="margin-bottom:6px">${l.length} POs · ${unpaid} with no payment yet</div>
+    <div class="list">${l.map(x => { const p = paid[x.id]; return `<div class="row" onclick="openPO('${esc(x.id)}')"><div class="rl"><div class="rt">${esc(x.id)}${x.sup ? ' · <span dir="auto">' + esc(x.sup) + '</span>' : ''}</div><div class="rs">${dd(x.date)}${x.status ? ' · ' + esc(x.status) : ''} · ${p ? p.n + ' payment' + (p.n > 1 ? 's' : '') : 'no payment'}</div></div><div class="amt">${p ? `<span class="chip ok">Paid ${fmt(p.amt)}</span>` : '<span class="chip warn">Not paid</span>'}</div></div>`; }).join('') || '<div class="empty">No purchase orders</div>'}</div></div>`;
+}
 function catOpts(sel) { return D().settings.cats.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
 function empOpts(sel) { const l = D().settings.emps.slice(); if (sel && !l.includes(sel)) l.unshift(sel); return l.map(c => `<option ${c === sel ? 'selected' : ''}>${esc(c)}</option>`).join(''); }
 const reasonBox = `<label>Reason for the change (goes to the Audit Log)</label><textarea id="ed-reason" dir="auto" placeholder="Required"></textarea>`;
@@ -565,17 +598,18 @@ function editE(row) {
   modal(mh('Edit expense') + `<div class="where"><span>${TN[S.t]} · Expense Log</span><small>row ${r.r}</small></div>
   <div class="two"><div><label>Date</label><input type="date" id="ed-date" value="${r.date}"></div><div><label>Amount</label><input type="number" inputmode="decimal" step="0.01" min="0" id="ed-amount" value="${r.amt}"></div></div>
   <label>Category</label><select id="ed-cat">${catOpts(r.cat)}</select>
+  ${poField('ed-po', r.po || '', r.cat)}
   <label>Description</label><input id="ed-desc" dir="auto" value="${esc(r.desc)}">
   <div class="two"><div><label>Recipient</label><input id="ed-who" dir="auto" value="${esc(r.who)}"></div><div><label>Invoice no.</label><input id="ed-inv" value="${esc(r.inv)}"></div></div>
   <label>Notes</label><input id="ed-notes" dir="auto" value="${esc(r.notes)}">
   ${photoField(r.img ? 'Replace invoice image' : 'Add invoice image')}
   ${!r.cno && /Ref T-\d{4}/.test(r.notes) ? '<div class="hint info">The matching Treasury Log movement is updated too.</div>' : ''}
   ${reasonBox}<button class="btn" id="ed-go">Save change</button>`);
-  bindPhoto();
-  $('#ed-go').onclick = () => submitEdit('E', row, { desc: r.desc, amt: r.amt }, {
+  bindPhoto(); bindPoToggle('ed-cat', 'ed-po');
+  $('#ed-go').onclick = () => submitEdit('E', row, { desc: r.desc, amt: r.amt }, Object.assign(poOn() ? { po: [r.po || '', val('ed-po')] } : {}, {
     date: [r.date, $('#ed-date').value], amount: [r.amt, $('#ed-amount').value, 'n'], cat: [r.cat, $('#ed-cat').value],
     desc: [r.desc, $('#ed-desc').value.trim()], who: [r.who, $('#ed-who').value.trim()], inv: [r.inv, $('#ed-inv').value.trim()], notes: [r.notes, $('#ed-notes').value.trim()]
-  });
+  }));
 }
 function editC(no) {
   const c = custody(no);
@@ -721,10 +755,10 @@ function vNew(el, d) {
   switch (S.newKind) {
     case 'deposit': case 'income': f += desc() + who('Received from') + notes; break;
     case 'transferOut': f += desc() + who('Transferred to') + notes; break;
-    case 'expense': f = carRow(p) + f + cat + desc() + `<div class="two"><div>${who('Paid to')}</div><div>${inv}</div></div>` + photoField() + notes; break;
+    case 'expense': f = carRow(p) + f + cat + poField('f-po', p.po || '', p.cat) + desc() + `<div class="two"><div>${who('Paid to')}</div><div>${inv}</div></div>` + photoField() + notes; break;
     case 'custodyIssue': f = carRow(p) + f + `<label>Employee</label><div style="display:flex;gap:8px"><select id="f-emp"><option value="">Choose…</option>${empOpts(p.emp)}</select><button type="button" class="btn sec sm" onclick="addEmp()">+ New</button></div>` + desc('Purpose / description') + notes
       + `<div class="hint info">A new custody number is created automatically.</div>`; break;
-    case 'custodyInvoice': f = carRow(p) + f + `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + cat + desc() + inv + photoField() + notes
+    case 'custodyInvoice': f = carRow(p) + f + `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + cat + poField('f-po', p.po || '', p.cat) + desc() + inv + photoField() + notes
       + `<div class="hint info">Recorded in the Expense Log only. The treasury balance does not change.</div>`; break;
     case 'custodyReturn': f += `<label>Custody</label><select id="f-cno"><option value="">Choose…</option>${cList(openC, p.cno)}</select><div id="c-hint"></div>` + desc() + notes; break;
     case 'correction': f += `<label>Direction</label><div class="seg" style="margin:0"><button type="button" id="dir-in" class="${p.dir === 'in' ? 'on' : ''}" onclick="setDir('in')">Add to treasury (+)</button><button type="button" id="dir-out" class="${p.dir !== 'in' ? 'on' : ''}" onclick="setDir('out')">Take from treasury (−)</button></div>
@@ -758,7 +792,7 @@ function vNew(el, d) {
   <div class="btns"><button class="btn sec" onclick="S.newKind=null;S.prefill=null;S.photo=null;render()">Back</button><button class="btn" onclick="reviewNew()">Review</button></div></div>`;
   if (!S.prefill) S.prefill = {};
   if (S.newKind === 'correction' && !S.prefill.dir) S.prefill.dir = 'out';
-  bindPhoto();
+  bindPhoto(); bindPoToggle('f-cat', 'f-po');
   const cs = $('#f-cno');
   if (cs && S.newKind !== 'correction') {
     const upd = () => {
@@ -803,7 +837,7 @@ function addEmp() {
   };
 }
 function keepForm() {
-  ['date', 'amount', 'desc', 'who', 'notes', 'cat', 'inv', 'cno', 'emp', 'reason', 'extra'].forEach(k => { const e = $('#f-' + k); if (e) S.prefill[k] = e.value; });
+  ['date', 'amount', 'desc', 'who', 'notes', 'cat', 'inv', 'cno', 'emp', 'reason', 'extra', 'po'].forEach(k => { const e = $('#f-' + k); if (e) S.prefill[k] = e.value; });
 }
 
 function reviewNew() {
@@ -841,8 +875,10 @@ function reviewNew() {
   if (kind === 'correction' && !p.reason) return bad('Write the reason');
   if (['deposit', 'income', 'transferOut', 'expense'].includes(kind) && !p.desc) return bad('Write a description');
   if (p.date > today()) return bad('The date is in the future');
+  const po = (kind === 'expense' || kind === 'custodyInvoice') && p.cat === PO_CAT && S.newKind !== 'car' && poOn() ? (p.po || '') : '';
 
   const entry = { kind, date: p.date, amount, desc: p.desc, who: p.who, notes: p.notes, cat: p.cat, inv: p.inv, cno: p.cno, emp: p.emp, reason: p.reason, dir: p.dir };
+  if (po) entry.po = po;
   const c = p.cno ? custody(p.cno) : null;
   let effect = '', warn = '';
   const dir = K.dir === '?' ? p.dir : K.dir;
@@ -862,7 +898,7 @@ function reviewNew() {
   modal(mh('Confirm') + `<div class="where" style="font-size:16px"><span>${TN[S.t].toUpperCase()} TREASURY</span><small>${S.newKind === 'car' ? 'Car expense · ' : ''}${esc(K.label)}</small></div>` + kv([
     ['Date', dd(p.date)], ['Amount', `<b>${fmt(amount)} EGP</b>`],
     ['Custody', c ? esc(c.no + ' · ' + c.emp) : ''], ['Employee', esc(p.emp)], ['Category', esc(p.cat)],
-    ['Description', esc(p.desc)], ['Recipient', esc(p.who)], ['Invoice no.', esc(p.inv)], ['Reason', esc(p.reason)], ['Notes', esc(p.notes)],
+    ['Description', esc(p.desc)], ['Recipient', esc(p.who)], ['Invoice no.', esc(p.inv)], ['PO no.', esc(po)], ['Reason', esc(p.reason)], ['Notes', esc(p.notes)],
     ['Image', S.photo ? 'attached' : '']
   ]) + `<div class="hint info" style="margin-top:12px">${effect}</div>${warn ? `<div class="hint warn">${warn}</div>` : ''}
   <div class="btns"><button class="btn sec" onclick="closeModal()">Edit</button><button class="btn" id="cf-go">Save to ${TN[S.t]}</button></div>`);
@@ -969,7 +1005,7 @@ function vReports(el, d) {
       <tr class="tot"><td>Total expenses <span class="mut" style="font-weight:400">(cash ${fmt(cashEx)} · custody ${fmt(tex - cashEx)})</span></td><td>${fmt(tex)}</td></tr></table>
     <button class="btn sec" onclick="exportRep()">Export report to Excel</button></div>
   <div class="card"><h2>Employee statement</h2><select id="r-emp"><option value="">Choose employee…</option>${emps.map(e => `<option ${e === emp ? 'selected' : ''}>${esc(e)}</option>`).join('')}</select>
-    <div style="margin-top:10px">${empHtml}</div>${emp ? '<button class="btn sec" onclick="exportEmp()">Export statement to Excel</button>' : ''}</div>` + carReport(d, ex);
+    <div style="margin-top:10px">${empHtml}</div>${emp ? '<button class="btn sec" onclick="exportEmp()">Export statement to Excel</button>' : ''}</div>` + poReport(d) + carReport(d, ex);
   $('#r-from').onchange = e => { R.from = e.target.value; render(); };
   $('#r-to').onchange = e => { R.to = e.target.value; render(); };
   $('#r-emp').onchange = e => { R.emp = e.target.value; render(); };
@@ -1125,7 +1161,8 @@ function demoLoad(t) {
     const status = amt === 0 ? 'Not Issued' : rem < 0 ? 'Difference - Review' : Math.abs(rem) < 0.005 ? 'Settled' : inv + ret > 0 ? 'Partially Settled' : 'Open';
     return Object.assign({ r: i + 2, amt, inv, ret, rem, status }, c);
   });
-  return JSON.parse(JSON.stringify({ t, name: TN[t], settings: { opening: b.opening, types: b.types, cats: b.cats, emps: b.emps, cars: b.cars }, dash: { 'Overall Reconciliation Status': 'Matched' }, treasury, expenses: b.E.map((r, i) => Object.assign({ r: i + 2 }, r)), custody }));
+  return JSON.parse(JSON.stringify({ t, name: TN[t], settings: { opening: b.opening, types: b.types, cats: b.cats, emps: b.emps, cars: b.cars }, dash: { 'Overall Reconciliation Status': 'Matched' }, treasury, expenses: b.E.map((r, i) => Object.assign({ r: i + 2, po: '' }, r)), custody,
+    poCol: t === 'factory', pos: t === 'factory' ? [{ id: 'PO-0002', date: today(), sup: 'Demo supplier', items: 2, status: 'Pending' }, { id: 'PO-0001', date: today(), sup: 'Egymix', items: 1, status: 'Pending' }] : [] }));
 }
 async function demoApi(q) {
   await new Promise(r => setTimeout(r, 250));
@@ -1143,16 +1180,16 @@ async function demoApi(q) {
     const img = e.photo ? 'https://drive.google.com/file/d/demo' + Date.now() + 'xxxxxxxxxxxxxxxxxx/view' : '';
     const types = { deposit: 'Cash Deposit', income: 'Other Income', expense: 'Cash Expense', custodyIssue: 'Custody Issued', custodyReturn: 'Custody Return', transferOut: 'Transfer Out', correction: 'Correction Entry' };
     if (e.kind === 'custodyIssue') { const no = 'C-' + String(b.C.length + 1).padStart(4, '0'); b.C.push({ no, emp: e.emp, date: e.date, notes: e.notes || e.desc || '' }); b.T.push({ date: e.date, type: 'Custody Issued', desc: e.desc || 'Custody ' + no, who: e.emp, inA: 0, outA: e.amount, cno: no, notes: e.notes || '' }); return { ref: tno() + ' / ' + no }; }
-    if (e.kind === 'custodyInvoice') { const c = b.C.find(x => x.no === e.cno); b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || c.emp, amt: e.amount, inv: e.inv || '', cno: e.cno, notes: e.notes || '', img }); return { ref: 'Expense row ' + (b.E.length + 1) }; }
+    if (e.kind === 'custodyInvoice') { const c = b.C.find(x => x.no === e.cno); b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || c.emp, amt: e.amount, inv: e.inv || '', cno: e.cno, notes: e.notes || '', img, po: e.po || '' }); return { ref: 'Expense row ' + (b.E.length + 1) }; }
     const dir = e.kind === 'correction' ? e.dir : ['deposit', 'income', 'custodyReturn'].includes(e.kind) ? 'in' : 'out';
     b.T.push({ date: e.date, type: types[e.kind], desc: e.desc || e.reason || '', who: e.who || (e.cno ? (b.C.find(x => x.no === e.cno) || {}).emp : '') || '', inA: dir === 'in' ? e.amount : 0, outA: dir === 'out' ? e.amount : 0, cno: e.cno || '', notes: e.notes || '' });
-    if (e.kind === 'expense') b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || '', amt: e.amount, inv: e.inv || '', cno: '', notes: (e.notes ? e.notes + ' | ' : '') + 'Ref ' + tno(), img });
+    if (e.kind === 'expense') b.E.push({ date: e.date, cat: e.cat, desc: e.desc, who: e.who || '', amt: e.amount, inv: e.inv || '', cno: '', notes: (e.notes ? e.notes + ' | ' : '') + 'Ref ' + tno(), img, po: e.po || '' });
     return { ref: tno() };
   }
   if (q.action === 'edit') {
     const c = q.changes, i = q.row - 2;
     if (q.sheet === 'T') { const r = b.T[i]; if (c.date) r.date = c.date; if (c.desc !== undefined) r.desc = c.desc; if (c.who !== undefined) r.who = c.who; if (c.notes !== undefined) r.notes = c.notes; if (c.amount !== undefined) { if (r.inA) r.inA = c.amount; else r.outA = c.amount; } }
-    if (q.sheet === 'E') { const r = b.E[i]; ['date', 'cat', 'desc', 'who', 'inv', 'notes'].forEach(k => { if (c[k] !== undefined) r[k] = c[k]; }); if (c.amount !== undefined) r.amt = c.amount; if (c.photo) r.img = 'https://drive.google.com/file/d/demo' + Date.now() + 'xxxxxxxxxxxxxxxxxx/view'; }
+    if (q.sheet === 'E') { const r = b.E[i]; ['date', 'cat', 'desc', 'who', 'inv', 'notes', 'po'].forEach(k => { if (c[k] !== undefined) r[k] = c[k]; }); if (c.amount !== undefined) r.amt = c.amount; if (c.photo) r.img = 'https://drive.google.com/file/d/demo' + Date.now() + 'xxxxxxxxxxxxxxxxxx/view'; }
     if (q.sheet === 'C') { const r = b.C[i]; if (c.emp) r.emp = c.emp; if (c.date) r.date = c.date; if (c.notes !== undefined) r.notes = c.notes; }
     return { done: true };
   }
